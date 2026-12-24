@@ -105,7 +105,7 @@ $class->getConfig();
 
 				},
 				error: function(responce) {
-					showNoty('error', 'Ошибка получения треков =( Музыки не будет...');
+					showNoty('error', <?php echo json_encode(yamusicT('TRACKS_ERROR'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG); ?>);
 				}
 			});			
 		}

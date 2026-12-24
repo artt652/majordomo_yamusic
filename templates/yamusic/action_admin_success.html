@@ -1,25 +1,231 @@
 <style>
 .playerDefaul {
-	background: white;
+	background: var(--mj-color-bg, #fff);
+	color: var(--mj-color-fg, #333);
 	border-radius: 50px;
 	padding: 10px;
 	margin-top: 20px;
 }
+.ym-settings .list-group-item {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.ym-set-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1 1 auto;
+}
+.ym-set-label > i {
+	font-size: 20px;
+}
+.ym-set-ctl {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+}
+@media (max-width: 767px) {
+	.ym-layout {
+		display: flex;
+		flex-direction: column;
+	}
+	.ym-layout::before,
+	.ym-layout::after {
+		display: none;
+	}
+	.ym-col-account {
+		order: 1;
+	}
+	.ym-col-settings {
+		order: 2;
+	}
+	.ym-col-tracks {
+		order: 3;
+	}
+}
+#hideWhenNoneMusic {
+	--ym-nav: #5d5386;
+	--ym-progress: #fdff97;
+}
+:root[data-theme="dark"] #hideWhenNoneMusic,
+:root[data-bs-theme="dark"] #hideWhenNoneMusic {
+	--ym-nav: #a99be0;
+	--ym-progress: rgba(255, 204, 0, 0.3);
+}
+#ymDockFrame {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	z-index: 2147483000;
+	background: var(--mj-color-bg, #fff);
+}
+.ym-docked body {
+	overflow: hidden;
+}
+.ym-docked #hideWhenNoneMusic {
+	z-index: 2147483001 !important;
+	height: auto !important;
+	margin: 0 !important;
+	padding: 0 10px 10px !important;
+	border-radius: 12px !important;
+	background: var(--mj-color-surface, #f5f5f5);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.ym-docked #backgroundCoverBlur,
+.ym-docked #ymDockBtn,
+.ym-pip-open #hideWhenNoneMusic,
+.ym-in-dock #hideWhenNoneMusic,
+.ym-in-dock #backgroundCoverBlur {
+	display: none !important;
+}
+.ym-docked .modal-backdrop {
+	z-index: 2147483002 !important;
+}
+.ym-docked .modal {
+	z-index: 2147483003 !important;
+}
+.ym-dock-bar {
+	display: none;
+}
+.ym-docked .ym-dock-bar {
+	display: flex;
+	border-radius: 8px;
+	align-items: center;
+	gap: 14px;
+	padding: 6px 0;
+	cursor: move;
+	touch-action: none;
+	user-select: none;
+}
+.ym-dock-grip {
+	flex: 1;
+	opacity: 0.6;
+}
+.ym-dock-btn {
+	font-size: 18px;
+	cursor: pointer;
+}
+.ym-dock-collapsed #hideWhenNoneMusic > div:not(.ym-dock-bar) {
+	display: none;
+}
+.ym-dock-ctl {
+	display: none;
+}
+.ym-dock-title {
+	display: none;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: 13px;
+}
+.ym-dock-title > span {
+	display: inline-block;
+	will-change: transform;
+}
+.ym-dock-collapsed .ym-dock-title {
+	display: block;
+	cursor: ew-resize;
+}
+.ym-dock-collapsed .ym-dock-grip {
+	flex: 0 0 auto;
+}
+.ym-dock-collapsed .ym-dock-bar {
+	gap: 8px;
+}
+.ym-dock-collapsed .ym-dock-ctl {
+	display: inline-block;
+}
+	/* Dock and send-to-terminal buttons sit above the controls */
+	.ym-player-tools {float: right;display: flex;align-items: center;gap: 12px;margin-left: 8px;line-height: 1;}
+	.ym-player-tools > i, .ym-player-tools > .ymTermPick {font-size: 20px !important;margin: 0 !important;vertical-align: middle !important;}
+	/* Docked panel resize grip */
+	.ym-dock-resize {display: none;}
+	.ym-docked .ym-dock-resize {display: block;position: absolute;right: 2px;bottom: 2px;width: 18px;height: 18px;cursor: nwse-resize;touch-action: none;opacity: .55;background: linear-gradient(135deg, transparent 0 45%, currentColor 45% 52%, transparent 52% 65%, currentColor 65% 72%, transparent 72%);}
+	.ym-docked #hideWhenNoneMusic > :not(.ym-dock-bar):not(.ym-dock-resize) {zoom: var(--ym-dock-zoom, 1);}
+	/* Send-to-terminal picker in the player */
+	.ymTermPick {position: relative;display: inline-block;font-size: 23px;margin-left: 15px;vertical-align: super;cursor: pointer;}
+	.ymTermPick > select {position: absolute;top: 0;left: 0;width: 100%;height: 100%;opacity: 0;cursor: pointer;font-size: 16px;border: 0;padding: 0;-webkit-appearance: none;appearance: none;}
+	.ymTermPick option:disabled {color: #999;}
+	/* Track row actions: one row, centred on a common axis */
+	html:not(.ym-exp) .ym-exp-only {display: none !important;}
+	.ym-diag h5 {margin: 12px 0 4px;font-weight: bold;font-size: 13px;}
+	.ym-diag table {width: 100%;font-size: 12px;border-collapse: collapse;}
+	.ym-diag td, .ym-diag th {padding: 2px 6px;border-bottom: 1px solid rgba(128,128,128,.25);text-align: left;vertical-align: top;word-break: break-word;}
+	.ym-diag .ym-diag-busy {color: #d9822b;font-weight: bold;}
+	.ym-diag .ym-diag-warn {background: rgba(217,83,79,.12);border-left: 3px solid #d9534f;padding: 4px 8px;margin: 6px 0;font-size: 12px;}
+	.ym-diag pre {font-size: 11px;max-height: 160px;overflow: auto;margin: 0;white-space: pre-wrap;}
+	.ym-modal-head {display: flex;align-items: center;}
+	.ym-modal-head .modal-title {flex: 1 1 auto;}
+	.ym-modal-x {background: none;border: 0;padding: 0 0 0 12px;margin: 0;font-size: 22px;line-height: 1;color: inherit;opacity: .6;cursor: pointer;}
+	.ym-modal-x:hover {opacity: 1;}
+	.ym-track-acts {display: flex;align-items: center;justify-content: flex-end;gap: 12px;}
+	.ym-col-tracks .table {table-layout: auto;width: 100%;}
+	.ym-col-tracks .table td:nth-child(2) {overflow-wrap: anywhere;}
+	.ym-col-tracks .table td:nth-child(3) {white-space: nowrap;}
+	@media (max-width: 400px) {.ym-track-acts {gap: 8px;}}
+	.ym-track-acts i {font-size: 24px !important;line-height: 1;vertical-align: middle !important;}
+	.ym-track-acts > a {display: inline-flex;align-items: center;}
+	.ym-track-acts > img {width: 24px !important;vertical-align: middle !important;}
+	/* Account switcher */
+	.ym-user-row {display: flex;align-items: center;gap: 8px;flex-wrap: wrap;}
+	.ym-user-row > label {margin: 0;font-weight: normal;flex: 0 0 auto;}
+	.ym-user-row > select {flex: 1 1 140px;min-width: 0;width: auto;}
+	/* Extra playlist groups */
+	.ym-group {margin-bottom: 10px;}
+	.ym-group > summary {display: list-item;cursor: pointer;font-size: 18px;font-weight: 500;margin: 10px 0;list-style-position: inside;}
+	/* Action feedback */
+	.ym-act {cursor: pointer;display: inline-block;transition: transform .12s ease, opacity .2s, color .2s;-webkit-tap-highlight-color: transparent;}
+	.ym-act:active {transform: scale(.8);}
+	.ym-act-tap {animation: ymActTap .35s ease;}
+	.ym-act-busy {pointer-events: none;animation: ymActBusy 1s ease-in-out infinite;}
+	.ym-act-ok {color: #5cb85c !important;animation: ymActTap .35s ease;}
+	.ym-act-fail {color: #d9534f !important;animation: ymActShake .4s ease;}
+	.btn.ym-act-ok {color: #fff !important;box-shadow: 0 0 0 3px rgba(92,184,92,.45);}
+	.btn.ym-act-fail {color: #fff !important;background-color: #d9534f;border-color: #d43f3a;}
+	@keyframes ymActTap {0% {transform: scale(1);} 40% {transform: scale(1.3);} 100% {transform: scale(1);}}
+	@keyframes ymActBusy {50% {opacity: .3;}}
+	@keyframes ymActShake {20%, 60% {transform: translateX(-3px);} 40%, 80% {transform: translateX(3px);}}
+	#ymToast {position: fixed;left: 50%;top: 16px;z-index: 10060;width: max-content;max-width: 90vw;padding: 10px 16px;border-radius: 8px;color: #fff;font-size: 14px;box-shadow: 0 4px 16px rgba(0,0,0,.3);pointer-events: none;opacity: 0;transform: translate(-50%, -20px);transition: opacity .2s, transform .2s;}
+	#ymToast.ym-toast-show {opacity: 1;transform: translate(-50%, 0);}
+	#ymToast.ym-toast-ok {background: #2e7d32;}
+	#ymToast.ym-toast-fail {background: #c62828;}
+	@media (prefers-reduced-motion: reduce) {.ym-act, .ym-act-tap, .ym-act-busy, .ym-act-ok, .ym-act-fail, #ymToast {animation: none;transition: none;}}
+	/* Instant answer to a tap; a running line while the next track loads */
+	#prevTrack, #nextTrack, #startPlayMusic, #pausePlayMusic {transition: transform .12s;}
+	#prevTrack:active, #nextTrack:active, #startPlayMusic:active, #pausePlayMusic:active {transform: scale(.82);}
+	.ym-switching #buttonControl {position: relative;}
+	.ym-switching #buttonControl::after {content: '';position: absolute;left: 12%;right: 12%;bottom: 3px;height: 3px;border-radius: 2px;background: linear-gradient(90deg, transparent, #ffcc00, transparent) no-repeat;background-size: 40% 100%;animation: ymBusyBar .9s linear infinite;pointer-events: none;}
+	.ym-switching #coverSong {animation: ymBusyPulse 1s ease-in-out infinite;}
+	@keyframes ymBusyBar {from {background-position: -60% 0;} to {background-position: 160% 0;}}
+	@keyframes ymBusyPulse {50% {opacity: .45;}}
+	/* Track name and artist always stay on one line; the ticker slides them when they do not fit */
+	#songName, #artistsName {display: inline-block;max-width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: bottom;box-sizing: border-box;}
+	#songName .ym-tk, #artistsName .ym-tk {text-overflow: clip;}
 </style>
-<div class="row" style="border: 1px solid #e7e7e7;border-radius: 5px;padding-top: 10px;padding-bottom: 10px;margin-top: 15px;">
-	<div class="col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12">
-		<h4>Мой аккаунт</h4>
+<script>window.ymLang = {"PREV": "<#LANG_YAMUSIC_PREV#>", "PLAY_PAUSE": "<#LANG_YAMUSIC_PLAY_PAUSE#>", "NEXT": "<#LANG_YAMUSIC_NEXT#>", "PIP": "<#LANG_YAMUSIC_PIP#>", "COLLAPSE": "<#LANG_YAMUSIC_COLLAPSE#>", "EXPAND": "<#LANG_YAMUSIC_EXPAND#>", "UNDOCK": "<#LANG_YAMUSIC_UNDOCK#>", "DOCKED": "<#LANG_YAMUSIC_DOCKED#>", "START_TRACK_FIRST": "<#LANG_YAMUSIC_START_TRACK_FIRST#>", "TERMINAL": "<#LANG_YAMUSIC_TERMINAL#>", "ERROR_SHORT": "<#LANG_YAMUSIC_ERROR_SHORT#>", "CMD_REJECTED": "<#LANG_YAMUSIC_CMD_REJECTED#>", "SENT_TERMINAL": "<#LANG_YAMUSIC_SENT_TERMINAL#>", "SEND_TERMINAL_ERROR": "<#LANG_YAMUSIC_SEND_TERMINAL_ERROR#>", "NO_ANSWER": "<#LANG_YAMUSIC_NO_ANSWER#>"};</script>
+<script src="/templates/yamusic/js/yamusic_pip.js?v=[#ASSET_V#]"></script>
+<script src="/templates/yamusic/js/yamusic_xfade.js?v=[#ASSET_V#]"></script>
+<script src="/templates/yamusic/js/yamusic_session.js?v=[#ASSET_V#]"></script>
+<script src="/templates/yamusic/js/yamusic_dock.js?v=[#ASSET_V#]"></script>
+<script type="text/javascript" src="/templates/yamusic/js/yamusic_terminal.js?v=[#ASSET_V#]"></script>
+<div class="row ym-layout" style="border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 5px;padding-top: 10px;padding-bottom: 10px;margin-top: 15px;">
+	<div class="col-xl-3 col-lg-3 col-md-3 col-sm-12 col-12 ym-col-account">
+		<h4><#LANG_YAMUSIC_MY_ACCOUNT#></h4>
 		<ul class="list-group">
-			<li class="list-group-item">
-				<span class="badge" style="background-color: white;padding: 0px;">
-					<select class="custom-select form-control" style="width: 140px;height: 30px;padding: 0px;border: 1px solid #ddd;margin-top: -5px;font-size: 1rem;" onChange="changeUser($(this).val());">
-						<option>Выберите аккаунт</option>
-						[#begin ALLUSERLIST#]
-							<option value="[#ID#]">[#FULLNAME#] ([#USERNAME#])</option>
-						[#end ALLUSERLIST#]
-					</select>
-				</span>
-				Сменить аккаунт
+			<li class="list-group-item ym-user-row">
+				<label for="ymUserSelect"><#LANG_YAMUSIC_SWITCH_ACCOUNT#></label>
+				<select id="ymUserSelect" class="form-control input-sm" aria-label="<#LANG_YAMUSIC_SELECT_ACCOUNT#>" onChange="changeUser($(this).val());">
+					[#begin ALLUSERLIST#]
+						<option value="[#ID#]"[#if IS_ACTIVE == 1#] selected[#endif#]>[#FULLNAME#] ([#USERNAME#])</option>
+					[#end ALLUSERLIST#]
+				</select>
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_ID#]</span> <span class="badge">[#ACCOUNT_UID#]</span>
@@ -27,84 +233,92 @@
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_LOGIN#]</span>
-				Логин пользователя
+				<#LANG_YAMUSIC_USER_LOGIN#>
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_NAME#]</span>
-				Полное имя
+				<#LANG_YAMUSIC_FULL_NAME#>
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_REGDATE#]</span>
-				Дата регистрации
+				<#LANG_YAMUSIC_REG_DATE#>
 			</li>
 			<li class="list-group-item">
-				<span class="badge" style="background-color: white;">[#ACCOUNT_AVAIL#]</span>
-				Статус подписки
+				<span class="badge" style="background-color: transparent;">[#ACCOUNT_AVAIL#]</span>
+				<#LANG_YAMUSIC_SUB_STATUS#>
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_SUB_END_DATE#]</span>
-				Заканчивается
+				<#LANG_YAMUSIC_EXPIRES#>
 			</li>
 			<li class="list-group-item">
 				<span class="badge">[#ACCOUNT_SUB_HOWPAY#] [#ACCOUNT_SUB_HOWPAY_CURR#]</span>
-				Стоимость
+				<#LANG_YAMUSIC_PRICE#>
+			</li>
+			<li class="list-group-item text-right">
+				<button type="button" class="btn btn-danger btn-sm" onclick="deleteUser('[#ACCOUNT_ID#]', this);"><i class="las la-user-times"></i> <#LANG_YAMUSIC_DELETE_ACCOUNT#></button>
 			</li>
 		</ul>
 		<div id="addNewUSer" style="display:none;">
 			<hr>
-			<div id="loadNewUser" style="display:none;text-align: center;background: #ececec;padding: 5px;border-radius: 10px;border: 1px solid #FF9800;">
+			<div id="loadNewUser" style="display:none;text-align: center;background: var(--mj-color-surface, #ececec);padding: 5px;border-radius: 10px;border: 1px solid #FF9800;">
 				<img src="/templates/yamusic/img/load.gif">
-				<p>Загружаем информацию о новом аккаунте! Если логин и пароль верны, модуль загрузит ваши плейлисты и музыку из них. <b>Операция долгая</b> - не закрывайте страницу!</p>
+				<p><#LANG_YAMUSIC_LOADING_ACCOUNT#> <b><#LANG_YAMUSIC_LONG_OPERATION#></b> - <#LANG_YAMUSIC_DO_NOT_CLOSE#></p>
 			</div>
 			<form action="?" method="post" enctype="multipart/form-data" id="loadNewUserForm">
-				<label>Логин от Яндекс.Музыка</label>
-				<input type="text" class="form-control" style="outline: none;border-radius: 5px;" name="loginYandex" placeholder="Логин, без @yandex.ru" value="">
-				<label style="margin-top: 15px;">Пароль от Яндекс.Музыки</label>
-				<input type="password" class="form-control" style="outline: none;border-radius: 5px;" name="passwordYandex" placeholder="" value="">
-				<center style="margin-top: 20px;margin-bottom: 20px;">
-					<button type="submit" class="btn btn-success" onclick="$('#loadNewUser').show();$('#loadNewUserForm').hide();"><i class="las la-user-tie"></i> Авторизоваться</button>
-				</center>
+				<button type="button" class="btn btn-primary btn-block" style="margin-top: 15px;" onclick="startDeviceAuth();"><i class="las la-key"></i> <#LANG_YAMUSIC_DEVICE_LOGIN#></button>
+				<div id="deviceAuthBox" class="text-center" style="display:none;margin-top: 10px;padding: 10px;border: 1px solid var(--mj-color-border, #ddd);border-radius: 5px;"></div>
+				<div style="display: flex;align-items: center;gap: 10px;margin: 15px 0 10px;color: var(--mj-color-muted, #6a6a6a);">
+					<span style="flex: 1;border-top: 1px solid var(--mj-color-border, #ddd);"></span>
+					<span><#LANG_YAMUSIC_OR#></span>
+					<span style="flex: 1;border-top: 1px solid var(--mj-color-border, #ddd);"></span>
+				</div>
+				<label for="tokenYandex" style="display: block;"><#LANG_YAMUSIC_TOKEN_LABEL#></label>
+				<input type="password" class="form-control" id="tokenYandex" name="tokenYandex" autocomplete="off" value="">
+				<div class="ym-token-help"><i class="las la-question-circle"></i> <a href="https://ym.marshal.dev/token" target="_blank" rel="noopener noreferrer"><#LANG_YAMUSIC_TOKEN_HELP#></a> <span><#LANG_YAMUSIC_TOKEN_HELP_HINT#></span></div>
+				<div class="text-center" style="margin-top: 20px;margin-bottom: 20px;">
+					<button type="submit" class="btn btn-success" onclick="$('#loadNewUser').show();$('#loadNewUserForm').hide();"><i class="las la-user-tie"></i> <#LANG_YAMUSIC_LOGIN#></button>
+				</div>
 				
 				<input type="hidden" name="mode" value="auth">
 			</form>
 		</div>
 		[#if ERRORAUTH == 1#]
 			<div class="alert alert-danger" role="alert" style="text-align: center;" id="hintWrongPass">
-				Ошибка авторизации! Введен неверный логин или пароль...
+				<#LANG_YAMUSIC_AUTH_ERROR#>
 			</div>
 		[#endif#]
-		<div class="text-center"><a href="#" style="text-decoration: none;color: #333333;border: 1px solid #cccccc;padding: 10px;border-radius: 5px;" onclick="$(this).hide();$('#addNewUSer').show();$('#hintWrongPass').hide();">Добавить нового пользователя</a></div>
+		<div class="text-center"><a href="#" class="btn btn-default" onclick="$(this).hide();$('#addNewUSer').show();$('#hintWrongPass').hide();"><#LANG_YAMUSIC_ADD_USER#></a></div>
 		[#if PLAYLIST_MUSICLIST != ''#]
 			<hr>
 			<div class="row text-center">
-				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12" style="padding: 0px;">
+				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 col-3" style="padding: 0 2px;">
 					<a href="?mode=playlistOnDay"><img src="/templates/yamusic/img/playlist_icon/onday.png" style="width: 95%;"></a>
 				</div>
-				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12" style="padding: 0px;">
+				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 col-3" style="padding: 0 2px;">
 					<a href="?mode=playlistNewTracks"><img src="/templates/yamusic/img/playlist_icon/newtracks.gif" style="width: 95%;"></a>
 				</div>
-				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12" style="padding: 0px;">
+				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 col-3" style="padding: 0 2px;">
 					<a href="?mode=playlistDejavu"><img src="/templates/yamusic/img/playlist_icon/dejavu.gif" style="width: 95%;"></a>
 				</div>
-				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-6 col-12" style="padding: 0px;">
+				<div class="col-xl-3 col-lg-3 col-md-3 col-sm-3 col-xs-3 col-3" style="padding: 0 2px;">
 					<a href="?mode=playlistTainik"><img src="/templates/yamusic/img/playlist_icon/tainik.gif" style="width: 95%;"></a>
 				</div>
 			</div>
 		[#endif#]
 		<hr>
-		<h4>Мои плейлисты ([#TOTAL_PLAYLIST#] шт.)</h4>
 		<!---
 		<div class="list-group" style="margin-bottom: 10px;">
 			<a href="?mode=loadPlayList&playlistID=-1" class="list-group-item active" style="padding: 5px;min-height: 62px;">
-				<div style="float: left;"><img src="https://music.yandex.ru/blocks/playlist-cover/playlist-cover_like.png" style="width: 50px;"></div>
+				<div style="float: left;"><img src="[#LIKED_COVER#]" style="width: 50px;"></div>
 				<div style="padding-left: 60px;margin-top: 7px;">
-					<div class="list-group-item-heading" style="margin-bottom: 0px;">Мне нравится</div>
-					<p class="list-group-item-text" style="font-size: 1.1rem;margin-bottom: 0px;">Сформирован по вашим лайкам</p>
+					<div class="list-group-item-heading" style="margin-bottom: 0px;"><#LANG_YAMUSIC_LIKED#></div>
+					<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;"><#LANG_YAMUSIC_LIKED_DESC#></p>
 				</div>
 			</a>
 		</div>--->
 		<script>
-		function sendOnTV(objProp, songID = '') {
+		function sendOnTV(objProp, songID = '', el) {
 			objPropSplit = objProp.split('.');
 			object = objPropSplit[0];
 			prop = objPropSplit[1];
@@ -116,33 +330,165 @@
 			$.getJSON({
 				url: '/modules/yamusic/ajax.php?action=playOnTV&obj='+object+'&prop='+prop+'&playlist='+playlist+'&owner='+owner+songID,
 				success: function(responce) {
-					alert('Плейлист отправлен! Внимание на телевизор! =)');
+					ymActState(el, 'ok');
+					ymToast('<#LANG_YAMUSIC_SENT_TV#>');
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - sendOnTV');
+					ymActState(el, 'fail');
+					ymToast('<#LANG_YAMUSIC_SEND_TV_ERROR#>', 'fail');
 				}
 			});			
 		}
 		
-		function like(token, action, id, owner) {
+		function like(action, id, owner) {
 			if(action == 'add') {
-				$('#trsong_'+id).attr('style', 'border: 1px solid #e7e7e7;border-radius: 10px;');
-				$('#likeIcon_'+id).attr('class', 'las la-heart');
-				$('#likeIcon_'+id).attr('onclick', "like(\'"+token+"\', \'del\', \'"+id+"\', \'"+owner+"\');");
+				$('#trsong_'+id).attr('style', 'border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 10px;');
+				$('#likeIcon_'+id).attr('class', 'las la-heart ym-act');
+				$('#likeIcon_'+id).attr('onclick', "like(\'del\', \'"+id+"\', \'"+owner+"\');");
 			} else {
-				$('#trsong_'+id).attr('style', 'opacity: 0.2;border: 1px solid #e7e7e7;border-radius: 10px;');
-				$('#likeIcon_'+id).attr('class', 'lar la-heart');
-				$('#likeIcon_'+id).attr('onclick', "like(\'"+token+"\', \'add\', \'"+id+"\', \'"+owner+"\');");
+				$('#trsong_'+id).attr('style', 'opacity: 0.2;border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 10px;');
+				$('#likeIcon_'+id).attr('class', 'lar la-heart ym-act');
+				$('#likeIcon_'+id).attr('onclick', "like(\'add\', \'"+id+"\', \'"+owner+"\');");
 			}
+			ymActState($('#likeIcon_'+id), 'tap');
 			$.getJSON({
-				url: '/modules/yamusic/ajax.php?action=like&token='+token+'&type='+action+'&id='+id+'&owner='+owner,
+				url: '/modules/yamusic/ajax.php?action=like&type='+action+'&id='+id+'&owner='+owner,
 				success: function(responce) {
 					
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - like');
+					ymActState($('#likeIcon_'+id), 'fail');
+					ymToast('<#LANG_YAMUSIC_LIKE_FAILED#>', 'fail');
 				}
 			});			
+		}
+		
+		function saveAfterPlaylist(value) {
+			window.ymXfade.drop();
+			$.getJSON({
+				url: '/modules/yamusic/ajax.php?action=saveAfterPlaylist&value='+encodeURIComponent(value),
+				error: function() {
+					ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+				}
+			});
+		}
+		
+		function saveCrossfade(sec) {
+			window.ymXfade.init({fade: sec, nextUrl: ymNextTrackUrl, songUrl: ymSongUrl, show: ymShowTrack, busy: ymSwitchBusy});
+			$.getJSON({
+				url: '/modules/yamusic/ajax.php?action=saveCrossfade&value='+encodeURIComponent(sec),
+				error: function() {
+					ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+				}
+			});
+		}
+		
+		//Experimental mode: switched by taps on the version, shown at once
+		document.documentElement.classList.toggle('ym-exp', [#if EXPERIMENTAL == 1#]true[#else#]false[#endif#]);
+		function saveExperimental(on) {
+			document.documentElement.classList.toggle('ym-exp', !!on);
+			$('#ymExpDownloads').prop('checked', !!on);
+			$.getJSON({
+				url: '/modules/yamusic/ajax.php?action=saveExperimental&value='+(on ? 1 : 0),
+				error: function() {
+					ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+				}
+			});
+		}
+		
+		//Diagnostics: refreshed every 3 s while its window is open and the page is visible
+		$(function() {
+			var box = document.getElementById('ymDiagModal');
+			if(!box) return;
+			var isOpen = function() { return $(box).is(':visible'); };
+			var esc = function(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+			var age = function(s) { if(s === null || s === undefined) return ''; s = +s; return s >= 3600 ? Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m' : (s >= 60 ? Math.floor(s/60)+'m '+(s%60)+'s' : s+'s'); };
+			var table = function(head, rows) {
+				if(!rows.length) return '<div><#LANG_YAMUSIC_DIAG_NONE#></div>';
+				return '<table><tr>'+head.map(function(h) { return '<th>'+h+'</th>'; }).join('')+'</tr>'+rows.map(function(r) { return '<tr>'+r.map(function(c) { return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>';
+			};
+			var warnText = {STREAM: '<#LANG_YAMUSIC_DIAG_W_STREAM#>', ALL_BUSY: '<#LANG_YAMUSIC_DIAG_W_ALL_BUSY#>', LONG: '<#LANG_YAMUSIC_DIAG_W_LONG#>', ONE_WORKER: '<#LANG_YAMUSIC_DIAG_W_ONE#>', MAX_CHILDREN: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN#>', QUEUE: '<#LANG_YAMUSIC_DIAG_W_QUEUE#>', MAX_CHILDREN_LOG: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN_LOG#>'};
+			var kv = function(obj) { return table(['', ''], Object.keys(obj || {}).map(function(k) { return [esc(k), esc(obj[k] === '' ? '—' : obj[k])]; })); };
+			var render = function(d) {
+				var h = '';
+				var srv = d.server || {}, fpm = d.fpm || {};
+				var detail = {STREAM: srv.unbuffered || '', MAX_CHILDREN: (fpm.status || {})['max children reached'], QUEUE: (fpm.status || {})['max listen queue']};
+				var flog = fpm.log || {};
+				detail.MAX_CHILDREN_LOG = [flog.max_children, flog.max_children_last];
+				(d.warnings || []).forEach(function(w) {
+					var text = warnText[w] || esc(w);
+					[].concat(detail[w] === undefined ? [] : detail[w]).forEach(function(v) { text = text.replace('%s', esc(v)); });
+					h += '<div class="ym-diag-warn">'+text+'</div>';
+				});
+				h += '<h5><#LANG_YAMUSIC_DIAG_WORKERS#></h5>'+table(['pid', '<#LANG_YAMUSIC_DIAG_MEMORY#>', '<#LANG_YAMUSIC_DIAG_AGE#>', '<#LANG_YAMUSIC_DIAG_REQUEST#>'], (d.workers || []).map(function(p) {
+					return [esc(p.pid)+(p.pid == d.php.pid ? ' *' : '')+(p.pool ? ' <span style="opacity:.6">'+esc(p.pool)+'</span>' : ''), (p.rss_kb/1024).toFixed(1), age(p.age), p.master ? '<#LANG_YAMUSIC_DIAG_MASTER#>' : (p.busy ? '<span class="ym-diag-busy">'+esc(p.busy)+'</span>' : '<span style="opacity:.6"><#LANG_YAMUSIC_DIAG_FREE#></span>')];
+				}));
+				h += '<h5><#LANG_YAMUSIC_DIAG_ACTIVE#></h5>'+table(['<#LANG_YAMUSIC_DIAG_REQUEST#>', '<#LANG_YAMUSIC_DIAG_SECONDS#>', 'IP', 'pid'], (d.active || []).map(function(r) {
+					return ['<span title="'+esc(r.query)+'">'+esc(r.script+(r.action ? ' '+r.action : ''))+'</span>', r.seconds > 30 ? '<span class="ym-diag-busy">'+r.seconds+'</span>' : r.seconds, esc(r.ip), esc(r.pid)];
+				}));
+				h += '<h5><#LANG_YAMUSIC_DIAG_RECENT#></h5>'+table(['<#LANG_YAMUSIC_DIAG_REQUEST#>', '<#LANG_YAMUSIC_DIAG_COUNT#>', '<#LANG_YAMUSIC_DIAG_AVG#>', '<#LANG_YAMUSIC_DIAG_MAX#>', '&gt;10 s', '<#LANG_YAMUSIC_DIAG_ERRORS#>'], (d.recent || []).map(function(r) {
+					return [esc(r.name), r.count, r.avg, r.max > 10000 ? '<span class="ym-diag-busy">'+r.max+'</span>' : r.max, r.slow, r.errors];
+				}));
+				h += '<h5>PHP</h5>'+kv(d.php);
+				if(fpm.file || Object.keys(fpm.status || {}).length) {
+					h += '<h5>PHP-FPM</h5><div style="font-size:12px;">'+esc(fpm.file || '—')+'</div>'+kv(fpm.settings);
+					if(Object.keys(fpm.status || {}).length) h += kv(fpm.status);
+				}
+				if(flog.file) {
+					h += '<h5><#LANG_YAMUSIC_DIAG_FPM_LOG#></h5><div style="font-size:12px;">'+esc(flog.file)+'</div>';
+					if(!flog.readable) {
+						h += '<div style="font-size:12px;opacity:.7;"><#LANG_YAMUSIC_DIAG_NO_ACCESS#></div>';
+					} else {
+						h += table(['', ''], [
+							['<#LANG_YAMUSIC_DIAG_MAX_CHILDREN_HITS#>', flog.max_children ? '<span class="ym-diag-busy">'+flog.max_children+'</span> · <#LANG_YAMUSIC_DIAG_LAST#> '+esc(flog.max_children_last) : '0'],
+							['<#LANG_YAMUSIC_DIAG_BUSY_HITS#>', flog.busy ? flog.busy+' · <#LANG_YAMUSIC_DIAG_LAST#> '+esc(flog.busy_last) : '0'],
+							['<#LANG_YAMUSIC_DIAG_LOG_WINDOW#>', esc(flog.kb)]
+						]);
+					}
+				}
+				var slow = fpm.slowlog;
+				if(slow) {
+					h += '<h5><#LANG_YAMUSIC_DIAG_SLOWLOG#></h5>';
+					if(!slow.enabled) {
+						h += '<div style="font-size:12px;opacity:.7;"><#LANG_YAMUSIC_DIAG_SLOWLOG_OFF#></div>';
+					} else if(!slow.readable) {
+						h += '<div style="font-size:12px;">'+esc(slow.file)+'</div><div style="font-size:12px;opacity:.7;"><#LANG_YAMUSIC_DIAG_NO_ACCESS#></div>';
+					} else {
+						h += '<div style="font-size:12px;">'+esc(slow.file)+'</div>'+table(['', '<#LANG_YAMUSIC_DIAG_REQUEST#>'], (slow.entries || []).map(function(e) {
+							return [esc(e.time)+'<br><span style="opacity:.6">pid '+esc(e.pid)+'</span>', '<b>'+esc(e.script)+'</b>'+(e.stack.length ? '<pre>'+esc(e.stack.join('\n'))+'</pre>' : '')];
+						}));
+					}
+				}
+				h += '<h5><#LANG_YAMUSIC_DIAG_SERVER#></h5><div style="font-size:12px;">'+esc(srv.software || '—')+'</div>';
+				Object.keys(srv.files || {}).forEach(function(f) { h += '<div style="font-size:12px;margin-top:4px;">'+esc(f)+'</div><pre>'+esc(srv.files[f].join('\n'))+'</pre>'; });
+				if(Object.keys(srv.statistics || {}).length) h += kv(srv.statistics);
+				var t = d.tasks || {};
+				h += '<h5><#LANG_YAMUSIC_DIAG_TASKS#></h5><div style="font-size:12px;">running: '+(t.running ? '✓' : '—')+' · exec: '+(t.background ? '✓' : '✗')+'</div>';
+				document.getElementById('ymDiagBody').innerHTML = h;
+			};
+			var busy = false;
+			var load = function() {
+				if(busy || !isOpen() || document.hidden) return;
+				busy = true;
+				$.getJSON('/modules/yamusic/ajax.php?action=diag&_=' + Date.now()).done(function(r) {
+					if(r && r.responce && typeof r.responce == 'object') render(r.responce);
+				}).always(function() {
+					busy = false;
+				});
+			};
+			//Polling the visibility works the same with Bootstrap 3 and 5
+			setInterval(load, 3000);
+			$('[data-target="#ymDiagModal"]').on('click', function() { setTimeout(load, 400); });
+		});
+		
+		function savePlayerTerminalBtn(on) {
+			$('#ymTermPick').toggle(!!on);
+			$.getJSON({
+				url: '/modules/yamusic/ajax.php?action=savePlayerTerminalBtn&value='+(on ? 1 : 0),
+				error: function() {
+					ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+				}
+			});
 		}
 		
 		function saveTerminal(value) {
@@ -153,72 +499,192 @@
 					$('#sendOnTerminalBtn').html('<i class="las la-terminal"></i> <span>'+value+'</span>');
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - saveTerminal');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - saveTerminal');
 				}
 			});			
+		}
+		
+		function saveExternalUrl(value) {
+			$.getJSON({
+				url: '/modules/yamusic/ajax.php?action=saveExternalUrl&url='+encodeURIComponent(value),
+				success: function(responce) {
+					$('#externalUrl').val(responce.responce);
+					//The external m3u link depends on this address
+					$.getJSON('/modules/yamusic/ajax.php?action=playlistPaths&playlist='+encodeURIComponent('[#PLAYLIST_CURRENT#]')+'&owner='+encodeURIComponent('[#ACCOUNT_UID#]'), function(r) {
+						if(r && r.responce) ymSetPlaylistPaths(r.responce);
+					});
+				},
+				error: function(responce) {
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - saveExternalUrl');
+				}
+			});
+		}
+		
+		// Terminal links of the current playlist live in one place; the page updates them without reloading
+		window.ymPlaylistM3u = '[#FULL_PATH_FOR_PLAYLIST_M3U#]';
+		function ymSetPlaylistPaths(paths) {
+			if(!paths || typeof paths !== 'object') return;
+			window.ymPlaylistM3u = paths.m3u || '';
+			var ready = window.ymPlaylistM3u !== '';
+			$('#ymPlsReady').toggle(ready);
+			$('#ymPlsCreate').toggle(!ready).find('.ym-pls-text').text('<#LANG_YAMUSIC_PLAYLIST_CREATE#>');
+			$('#ymPlsLink').attr('href', paths.m3u || '#');
+			$('#ymPlsLinkExt').attr('href', paths.ext || '#');
+			$('#ymPlaylistToTerminal').toggle(ready);
+			$('#ymTermPick select').attr('data-fallback', window.ymPlaylistM3u);
+			if(ready && $('#terminalName').val()) $('.noneTerminalDiv').show();
+			if(!ready) $('.noneTerminalDiv').hide();
 		}
 		
 		function potokType(value) {
 			$.getJSON({
-				url: '/modules/yamusic/ajax.php?action=potokType&type='+value,
+				url: '/modules/yamusic/ajax.php?action=potokType&type='+value+'&playlist='+encodeURIComponent('[#PLAYLIST_CURRENT#]')+'&owner='+encodeURIComponent('[#ACCOUNT_UID#]'),
 				success: function(responce) {
-					window.location = "/admin.php?md=panel&inst=&action=yamusic";
+					ymSetPlaylistPaths(responce.responce);
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - potokType');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - potokType');
 				}
 			});			
 		}
 		
-		function sendOnTerminal(value, terminalName) {
+		function ymToast(text, type) {
+			var t = $('#ymToast');
+			if(!t.length) t = $('<div id="ymToast" role="status"></div>').appendTo('body');
+			t.removeClass('ym-toast-ok ym-toast-fail').addClass(type == 'fail' ? 'ym-toast-fail' : 'ym-toast-ok').text(text).addClass('ym-toast-show');
+			clearTimeout(t.data('timer'));
+			t.data('timer', setTimeout(function() { t.removeClass('ym-toast-show'); }, type == 'fail' ? 5000 : 2500));
+		}
+		
+		// Visual feedback on action icons/buttons: busy -> ok/fail
+		function ymActState(el, state) {
+			if(!el) return;
+			el = $(el);
+			el.removeClass('ym-act-busy ym-act-ok ym-act-fail ym-act-tap');
+			if(!state) return;
+			void el[0].offsetWidth;
+			el.addClass('ym-act-'+state);
+			if(state != 'busy') setTimeout(function() { el.removeClass('ym-act-'+state); }, 1500);
+		}
+		
+		function sendOnTerminal(value, terminalName, el) {
+			if(!terminalName) {
+				$('#terminalSettings').modal('show');
+				return;
+			}
+			if(el && $(el).hasClass('ym-act-busy')) return;
+			ymActState(el, 'busy');
 			$.getJSON({
-				url: '/modules/yamusic/ajax.php?action=sendOnTerminal&pl='+encodeURIComponent(value)+'&terminal='+terminalName,
+				url: '/modules/yamusic/ajax.php?action=sendOnTerminal&pl='+encodeURIComponent(value)+'&terminal='+encodeURIComponent(terminalName),
+				timeout: 30000,
 				success: function(responce) {
-					if(responce.responce == 'OK') {
-						$('#testBtnTerminal').html('<i class="las la-play-circle"></i> Запрос отправлен на <span id="terminalNameTest">'+terminalName+'</span>!');
-						sendCmd('set_volume', $('#volumeSetControl_TERMINALVOL').val());
+					var err = '';
+					if(!responce || responce.status != 'OK') {
+						err = (responce && responce.responce && responce.responce.error) ? responce.responce.error : '<#LANG_YAMUSIC_UNKNOWN_ERROR#>';
+					} else if(responce.success === false) {
+						err = responce.responce ? responce.responce : '<#LANG_YAMUSIC_CMD_REJECTED#>';
 					}
+					var name = (responce && responce.terminal) ? responce.terminal : terminalName;
+					if(err) {
+						ymActState(el, 'fail');
+						ymToast('<#LANG_YAMUSIC_TERMINAL#> '+name+': '+err, 'fail');
+						return;
+					}
+					ymActState(el, 'ok');
+					ymToast('<#LANG_YAMUSIC_SENT_TERMINAL#> '+name);
+					$('#terminalNameTest').text(name);
+					var vol = $('#volumeSetControl_TERMINALVOL').val();
+					if(vol) sendCmd('set_volume', vol);
 				},
-				error: function(responce) {
-					alert('Ошибка AJAX - sendOnTerminal');
+				error: function(xhr, textStatus) {
+					ymActState(el, 'fail');
+					ymToast('<#LANG_YAMUSIC_SEND_TERMINAL_ERROR#>: '+(textStatus == 'timeout' ? '<#LANG_YAMUSIC_NO_ANSWER#>' : 'HTTP '+xhr.status), 'fail');
 				}
 			});			
+		}
+		
+		function sendUrlOnTerminal(url, el) {
+			sendOnTerminal(url, $('#terminalName').val(), el);
+		}
+		
+		function downloadAllTracks() {
+			var links = $('.trackDownloadLink').map(function() { return {href: this.href, name: $(this).attr('download') || ''}; }).get();
+			var btn = $('#downloadAllBtn');
+			var i = 0;
+			if(!links.length || btn.prop('disabled')) return;
+			btn.prop('disabled', true);
+			(function next() {
+				if(i >= links.length) {
+					btn.prop('disabled', false).html('<i class="las la-download"></i> <#LANG_YAMUSIC_DOWNLOAD_ALL#>');
+					return;
+				}
+				var a = document.createElement('a');
+				a.href = links[i].href;
+				a.setAttribute('download', links[i].name);
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				i++;
+				btn.html('<i class="las la-download"></i> '+i+' / '+links.length);
+				setTimeout(next, 4000);
+			})();
 		}
 		
 		function sendCmd(cmd, value = '') {
 			terminalName = $('#terminalName').val();
 			if(value) value = '&value='+value; 
 			$.getJSON({
-				url: '/modules/yamusic/ajax.php?action=sendCmd&cmd='+cmd+value+'&terminal='+terminalName,
+				url: '/modules/yamusic/ajax.php?action=sendCmd&cmd='+cmd+value+'&terminal='+encodeURIComponent(terminalName),
 				success: function(responce) {
 					console.log(responce);
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - sendCmd');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - sendCmd');
 				}
 			});			
 		}
 		
 		function genPLS(playlist, owner) {
 			$.getJSON({
-				url: '/modules/yamusic/ajax.php?action=genPLS&playlist='+playlist+'&owner='+owner,
+				url: '/modules/yamusic/ajax.php?action=genPLS&playlist='+encodeURIComponent(playlist)+'&owner='+encodeURIComponent(owner),
 				success: function(responce) {
-					window.location = "/admin.php?md=panel&inst=&action=yamusic&mode=loadPlayList&playlistID="+playlist;
+					ymSetPlaylistPaths(responce.responce);
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - genPLS');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - genPLS');
 				}
 			});			
 		}
 		
+		function deleteUser(id, el) {
+			if(!confirm('<#LANG_YAMUSIC_DELETE_CONFIRM#>')) return;
+			ymActState(el, 'busy');
+			$.post('/modules/yamusic/ajax.php?action=deleteUser', {id: id}, null, 'json')
+				.done(function(responce) {
+					if(responce && responce.responce == 'OK') {
+						window.location = '/admin.php?md=panel&inst=&action=yamusic';
+					} else {
+						ymActState(el, 'fail');
+						ymToast('<#LANG_YAMUSIC_DELETE_FAILED#>', 'fail');
+					}
+				})
+				.fail(function() {
+					ymActState(el, 'fail');
+					ymToast('<#LANG_YAMUSIC_DELETE_FAILED#>', 'fail');
+				});
+		}
+		
 		function changeUser(newUser) {
+			if(!newUser) return;
+			$('#ymUserSelect').prop('disabled', true);
 			$.getJSON({
 				url: '/modules/yamusic/ajax.php?action=changeUser&newuser='+newUser,
 				success: function(responce) {
 					window.location = "/admin.php?md=panel&inst=&action=yamusic";
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - changeUser');
+					$('#ymUserSelect').prop('disabled', false);
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - changeUser');
 				}
 			});			
 		}
@@ -230,20 +696,28 @@
 					
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - saveVolume');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - saveVolume');
 				}
 			});			
 		}
 		
-		function startPlayMusic(command) {
-			//Покажем лоадинг
+		function resumePlayMusic() {
+			var audio = document.getElementById('musicPlayer');
+			ymSafePlay(audio);
+			$('#playSongCommand').text('');
 			$('#startPlayMusic').hide();
-			$('#shaffleBotton').hide();
-			$('#volumeBotton').hide();
-			$('#pausePlayMusic').hide();
-			$('#nextTrack').hide();
-			$('#prevTrack').hide();
-			$('#startPlayMusicLoad').show();
+			$('#pausePlayMusic').show();
+			$('#startPlayMusic_'+window.currentSongId).hide();
+			$('#pausePlayMusic_'+window.currentSongId).show();
+		}
+		
+		function startPlayMusic(command) {
+			var currentAudio = document.getElementById('musicPlayer');
+			var pendingSong = $('#playSongCommand').text();
+			if(!command && currentAudio.getAttribute('src') && currentAudio.paused && (!pendingSong || pendingSong == window.currentSongId)) {
+				resumePlayMusic();
+				return;
+			}
 			
 			//Узнаем, чью музыку запускать
 			onwer = $('#ownerMusic').text();
@@ -266,72 +740,136 @@
 				urlGenerate = '/modules/yamusic/json.php?mode=track&playlist='+playlist+'&count=1&owner='+onwer+'&shaffle='+isShaffle+songID;
 			}
 			
+			//Playing: keep the current track until the new one can play, then crossfade
+			if(window.ymXfade.canSwitch()) {
+				window.ymXfade.switchTo(urlGenerate);
+				return;
+			}
+			
+			//Покажем лоадинг
+			$('#startPlayMusic').hide();
+			$('#shaffleBotton').hide();
+			$('#volumeBotton').hide();
+			$('#pausePlayMusic').hide();
+			$('#nextTrack').hide();
+			$('#prevTrack').hide();
+			$('#startPlayMusicLoad').show();
+			
 			//Запрос нужного трека
+			window.ymXfade.reset();
 			$.getJSON({
 				url: urlGenerate,
 				success: function(responce) {
-					//Вставляем ссылку
-					$('#musicPlayer').attr('src', responce[0].LINK);
-					
-					var audio = document.getElementById("musicPlayer");
-					
-					audio.addEventListener('ended', nextPlayMusic);
-					
-					audio.addEventListener('canplay', function () {
-						$('#currentMusicTrack').text(responce[0].ID);
-					})
-					
-					audio.addEventListener('loadedmetadata', function () {
-						//Меняем кнопки
+					//The playlist is loading in the background: ask again in a moment
+					if(responce && responce.loading && (window.ymLoadWait = (window.ymLoadWait || 0) + 1) <= 40) {
+						setTimeout(function() { startPlayMusic(command); }, 3000);
+						return;
+					}
+					window.ymLoadWait = 0;
+					var t = responce && responce[0];
+					if(!t || !t.LINK) {
 						$('#startPlayMusicLoad').hide();
-						//Инфо о треке
-						if(responce[0].NAMESONG.length > 16) {
-							$('#songName').html('<marquee behavior="alternate" direction="left" style="margin-bottom: -6px;" scrollamount="3">'+responce[0].NAMESONG+'</marquee>');
-						} else {
-							$('#songName').html(responce[0].NAMESONG);
-						}
-						
-						$('#artistsName').html(responce[0].ARTISTS);
-						$('#coverSong').attr('src', responce[0].COVER);
-						$('#backgroundCoverBlur').attr('style', 'position: fixed;background-image: url('+responce[0].COVER+');filter: blur(15px);background-size: cover;background-position: center center;z-index: 99;background-repeat: no-repeat;height: 180px;width: 300px;padding: 15px;border-radius: 20px 20px 0px 0px;bottom: 0;right: 0;margin-right: 15px;');
-						$('#backgroundCoverBlur').show();
-						
-						$('#hideWhenNoneMusic').show();
-						$('#shaffleBotton').show();
-						$('#volumeBotton').show();
-						
+						$('#startPlayMusic').show();
+						return;
+					}
+					var audio = document.getElementById("musicPlayer");
+					audio.removeEventListener('ended', nextPlayMusic);
+					//Вставляем ссылку
+					audio.setAttribute('src', t.LINK);
+					audio.addEventListener('ended', nextPlayMusic);
+					//One handler per track: handlers added with addEventListener piled up
+					audio.onloadedmetadata = function () {
+						audio.onloadedmetadata = null;
+						ymShowTrack(t);
 						//Воспроизводим после того как метаданные загрузятся
-						$('#musicPlayer').get(0).play();
-						$('#pausePlayMusic').show();
-						$('#nextTrack').show();
-						if(isShaffle != 1) $('#prevTrack').show();
-						$('#playSongCommand').text('');
-						
-						$('.clearBottonPause').hide();
-						$('.clearBottonPlay').show();
-						
-						//Каждую секунду изменяет значение бекгроунд
-						var timerShowTrackTime = setInterval(function() { trackListInfo() }, 1000);
-						
-						$('#startPlayMusic_'+responce[0].SONGID).hide();
-						$('#pausePlayMusic_'+responce[0].SONGID).show();
-						
-						$('.clearTRNowTrack').attr('style', 'border: 1px solid #e7e7e7;border-radius: 10px;');
-						$('#trsong_'+responce[0].SONGID).attr('style', 'border: 1px solid #e7e7e7;border-radius: 10px;background: #fcff92;');
-					})
-
+						ymSafePlay(audio);
+					};
 				},
 				error: function(responce) {
-					alert('Ошибка AJAX - startPlayMusic');
+					alert('<#LANG_YAMUSIC_AJAX_ERROR#> - startPlayMusic');
 				}
 			});			
 		}
 		
-		function nextPlayMusic() {
+		//Player UI for a track; also called by the crossfade when it switches tracks
+		function ymShowTrack(t) {
+			var isShaffle = $('#shaffleMusic').text();
+			window.currentSongId = t.SONGID;
+			window.ymCurrentTrack = {playlist: t.PLAYLISTID, owner: t.OWNER, song: t.SONGID};
+			$('#currentMusicTrack').text(t.ID);
+			//The track may come from the next playlist (setting "after the playlist")
+			if(t.PLAYLISTID) $('#playlistMusic').text(t.PLAYLISTID);
+			if(t.OWNER) $('#ownerMusic').text(t.OWNER);
+			if(window.ymMediaSession) window.ymMediaSession.update(t);
+			
+			//Меняем кнопки
+			$('#startPlayMusicLoad').hide();
+			//Инфо о треке
+			//Long names slide from end to end; short ones stay still
+			if(window.ymSetTicker) {
+				window.ymSetTicker(document.getElementById('songName'), t.NAMESONG);
+				window.ymSetTicker(document.getElementById('artistsName'), t.ARTISTS);
+			} else {
+				$('#songName').text(t.NAMESONG);
+				$('#artistsName').text(t.ARTISTS);
+			}
+			$('#coverSong').attr('src', t.COVER);
+			$('#backgroundCoverBlur').attr('style', 'position: fixed;background-image: url('+t.COVER+');filter: blur(15px);background-size: cover;background-position: center center;z-index: 99;background-repeat: no-repeat;height: 180px;width: 300px;padding: 15px;border-radius: 20px 20px 0px 0px;bottom: 0;right: 0;margin-right: 15px;');
+			$('#backgroundCoverBlur').show();
+			
+			$('#hideWhenNoneMusic').show();
+			$('#shaffleBotton').show();
+			$('#volumeBotton').show();
+			
+			$('#startPlayMusic').hide();
+			$('#pausePlayMusic').show();
+			$('#nextTrack').show();
+			if(isShaffle != 1) $('#prevTrack').show();
+			$('#playSongCommand').text('');
+			
+			$('.clearBottonPause').hide();
+			$('.clearBottonPlay').show();
+			
+			//Каждую секунду изменяет значение бекгроунд
+			if(!window.ymTrackTimer) window.ymTrackTimer = setInterval(function() { trackListInfo() }, 1000);
+			
+			$('#startPlayMusic_'+t.SONGID).hide();
+			$('#pausePlayMusic_'+t.SONGID).show();
+			
+			$('.clearTRNowTrack').attr('style', 'border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 10px;');
+			$('#trsong_'+t.SONGID).attr('style', 'border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 10px;background: var(--mj-widget-on-bg, #fcff92);');
+		}
+		
+		//Dim the controls while a manual switch loads the new track
+		function ymSwitchBusy(on) {
+			document.documentElement.classList.toggle('ym-switching', !!on);
+		}
+		
+		//Json of one known track (a manual skip to the track shown in advance); after the end
+		//of a playlist that track may be in the next playlist, so its own playlist is used
+		function ymSongUrl(t) {
+			var url = ymNextTrackUrl();
+			if(!url) return '';
+			url = url.replace(/&next=[^&]*/, '');
+			if(t.PLAYLISTID) url = url.replace(/([?&]playlist=)[^&]*/, '$1'+encodeURIComponent(t.PLAYLISTID));
+			if(t.OWNER) url = url.replace(/([?&]owner=)[^&]*/, '$1'+encodeURIComponent(t.OWNER));
+			return url + encodeURIComponent(t.SONGID);
+		}
+		
+		//Where the next track comes from; the crossfade preloads it
+		function ymNextTrackUrl() {
+			var onwer = $('#ownerMusic').text() || '[#ACCOUNT_UID#]';
+			var playlist = $('#playlistMusic').text() || '[#PLAYLIST_CURRENT#]';
+			var current = $('#currentMusicTrack').text();
+			if(!current) return '';
+			return '/modules/yamusic/json.php?mode=track&playlist='+playlist+'&count=1&owner='+onwer+'&shaffle='+$('#shaffleMusic').text()+'&next='+current+'&songID=';
+		}
+		
+		function nextPlayMusic(e) {
+			//Called by the 'ended' event or by the button
+			if(window.ymXfade.takeOver(!(e && e.type == 'ended'))) return;
 			var audio = document.getElementById("musicPlayer");
 			audio.removeEventListener('ended', nextPlayMusic);
-			console.log(audio);
-			$('#pausePlayMusic').hide();
 			startPlayMusic('next');
 		}
 		
@@ -339,32 +877,28 @@
 			var audio = document.getElementById("musicPlayer");
 			audio.removeEventListener('ended', nextPlayMusic);
 			
-			$('#pausePlayMusic').hide();
 			startPlayMusic('prev');
 		}
 		
-		function pausePlayMusic() {	
-			var audio = document.getElementById("musicPlayer");
-			audio.removeEventListener('ended', nextPlayMusic);
+		function pausePlayMusic() {
+			window.ymXfade.finish();
+			$('#musicPlayer').get(0).pause();
 			
 			//Меняем кнопки
 			$('#startPlayMusic').show();
 			$('#pausePlayMusic').hide();
-			$('#nextTrack').hide();
-			$('#prevTrack').hide();
-			//Пауза
-			$('#musicPlayer').get(0).pause();
-			$('#musicPlayer').removeAttr('src');
-			$('#hideWhenNoneMusic').hide();
 			$('.clearBottonPause').hide();
 			$('.clearBottonPlay').show();
-			$('.clearTRNowTrack').attr('style', 'border: 1px solid #e7e7e7;border-radius: 10px;');
-			$('#backgroundCoverBlur').hide();
-			
-			//Инфо о треке
-			$('#songName').html('');
-			$('#artistsName').html('');
-			$('#coverSong').attr('src', '/templates/yamusic/img/yamusic_logo_full.png');
+		}
+		
+		function seekMusicAt(event) {
+			var audio = document.getElementById('musicPlayer');
+			var panel = document.getElementById('buttonControl');
+			if(!audio.getAttribute('src') || !audio.duration || !isFinite(audio.duration)) return;
+			var rect = panel.getBoundingClientRect();
+			var part = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+			audio.currentTime = audio.duration * part;
+			trackListInfo();
 		}
 		
 		function trackListInfo() {
@@ -373,7 +907,7 @@
 			
 			countNowTime = nowTrackTime/allTrackTime*100;
 
-			$('#buttonControl').attr('style', 'background: url(/templates/yamusic/img/yellow_back_player.png);background-size: '+countNowTime+'% auto;background-color: #ffffff;background-repeat: repeat-y;');
+			$('#buttonControl').attr('style', 'background-color: var(--mj-color-bg, #fff);background-image: linear-gradient(var(--ym-progress, #fdff97), var(--ym-progress, #fdff97));background-size: '+countNowTime+'% 100%;background-repeat: no-repeat;');
 		}
 		
 		function shaffleMusicTrack() {
@@ -381,10 +915,10 @@
 			
 			if(shaffleStatus == 1) {
 				$('#shaffleMusic').text('0');
-				$('#shaffleBotton').attr('style', 'font-size: 2.3rem;margin-left: 15px;vertical-align: super;');
+				$('#shaffleBotton').attr('style', 'font-size: 23px;margin-left: 15px;vertical-align: super;');
 			} else {
 				$('#shaffleMusic').text('1');
-				$('#shaffleBotton').attr('style', 'color: orange;font-size: 2.3rem;margin-left: 15px;vertical-align: super;');
+				$('#shaffleBotton').attr('style', 'color: orange;font-size: 23px;margin-left: 15px;vertical-align: super;');
 			}
 		}
 		
@@ -397,115 +931,254 @@
 			saveVolume(chanel, val/100);
 			
 			$('#setShowVolume_'+chanel).text(val);
-			$('#volumeSetControl_'+chanel).css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+val+'%,#fff '+val+'%, #fff 100%)'});
+			$('#volumeSetControl_'+chanel).css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+val+'%,var(--mj-color-surface, #fff) '+val+'%, var(--mj-color-surface, #fff) 100%)'});
 		}
 		
 		$(function() {
+			//Playlist groups remember whether they are open
+			document.querySelectorAll('details.ym-group[data-group]').forEach(function(d) {
+				var key = 'yamusicGroup_' + d.getAttribute('data-group');
+				try {
+					var saved = localStorage.getItem(key);
+					if(saved !== null) d.open = saved === '1';
+				} catch(e) {}
+				d.addEventListener('toggle', function() {
+					try { localStorage.setItem(key, d.open ? '1' : '0'); } catch(e) {}
+				});
+			});
+			
 			let audio = document.querySelector('audio');
 			audio.volume = [#VOLUME_PUANDSCENE#];
+			window.ymXfade.init({fade: [#CROSSFADE#], nextUrl: ymNextTrackUrl, songUrl: ymSongUrl, show: ymShowTrack, busy: ymSwitchBusy});
+			
+			//Seek by tapping or dragging the progress panel itself
+			//Seek: tap the free area of the panel or swipe sideways anywhere on it
+			window.ymBindSeek(document.getElementById('buttonControl'), function(e) { seekMusicAt(e); });
 		
 			$('#setShowVolume_PUANDSCENE').text('[#VOLUME_PUANDSCENE#]'*100);
 			$('#volumeSetControl_PUANDSCENE').val('[#VOLUME_PUANDSCENE#]'*100);
-			$('#volumeSetControl_PUANDSCENE').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_PUANDSCENE#]'*100+'%,#fff '+'[#VOLUME_PUANDSCENE#]'*100+'%, #fff 100%)'});
+			$('#volumeSetControl_PUANDSCENE').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_PUANDSCENE#]'*100+'%,var(--mj-color-surface, #fff) '+'[#VOLUME_PUANDSCENE#]'*100+'%, var(--mj-color-surface, #fff) 100%)'});
 			
 			$('#setShowVolume_TVLG').text('[#VOLUME_TVLG#]'*100);
 			$('#volumeSetControl_TVLG').val('[#VOLUME_TVLG#]'*100);
-			$('#volumeSetControl_TVLG').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_TVLG#]'*100+'%,#fff '+'[#VOLUME_TVLG#]'*100+'%, #fff 100%)'});
+			$('#volumeSetControl_TVLG').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_TVLG#]'*100+'%,var(--mj-color-surface, #fff) '+'[#VOLUME_TVLG#]'*100+'%, var(--mj-color-surface, #fff) 100%)'});
 			
 			$('#setShowVolume_TERMINALVOL').text('[#VOLUME_TERMINALVOL#]'*100);
 			$('#volumeSetControl_TERMINALVOL').val('[#VOLUME_TERMINALVOL#]'*100);
-			$('#volumeSetControl_TERMINALVOL').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_TERMINALVOL#]'*100+'%,#fff '+'[#VOLUME_TERMINALVOL#]'*100+'%, #fff 100%)'});
+			$('#volumeSetControl_TERMINALVOL').css({'background':'-webkit-linear-gradient(left ,#8870FF 0%,#8870FF '+'[#VOLUME_TERMINALVOL#]'*100+'%,var(--mj-color-surface, #fff) '+'[#VOLUME_TERMINALVOL#]'*100+'%, var(--mj-color-surface, #fff) 100%)'});
 			
-			$('#playlistList_[#PLAYLIST_CURRENT#]').attr('style','padding: 5px;min-height: 62px;color: white;background-color: #fcff92;');
+			$('#playlistList_[#PLAYLIST_CURRENT#]').addClass('active');
 		});
 		</script>
 		<div class="list-group" style="margin-bottom: 10px;">
-			<a href="?mode=chart" id="playlistList_chart[#ACCOUNT_UID#]" class="list-group-item active" style="padding: 5px;min-height: 62px;background-color: #ffffff;">
+			<a href="?mode=chart" id="playlistList_chart[#ACCOUNT_UID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
 				<div style="float: left;"><img src="/templates/yamusic/img/chart.jpg" style="width: 50px;"></div>
 				<div style="padding-left: 60px;margin-top: 7px;">
-					<div class="list-group-item-heading" style="margin-bottom: 0px;color: #333;">Чарт Яндекс.Музыка</div>
-					<p class="list-group-item-text" style="font-size: 1.1rem;margin-bottom: 0px;color: #333;">Топ 100 треков</p>
+					<div class="list-group-item-heading" style="margin-bottom: 0px;"><#LANG_YAMUSIC_CHART#></div>
+					<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;"><#LANG_YAMUSIC_TOP100#></p>
+				</div>
+			</a>
+		</div>
+		<div class="list-group" style="margin-bottom: 10px;">
+			<a href="?mode=wave" id="playlistList_wave[#ACCOUNT_UID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+				<div style="float: left;"><img src="/templates/yamusic/img/wave.svg" style="width: 50px;"></div>
+				<div style="padding-left: 60px;margin-top: 7px;">
+					<div class="list-group-item-heading" style="margin-bottom: 0px;"><#LANG_YAMUSIC_WAVE#></div>
+					<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;"><#LANG_YAMUSIC_WAVE_DESC#></p>
 				</div>
 			</a>
 		</div>
 		
+		<details class="ym-group" data-group="my" open>
+			<summary><#LANG_YAMUSIC_MY_PLAYLISTS#> ([#TOTAL_PLAYLIST#])</summary>
 		[#begin PLAYLIST#]
 		<div class="list-group" style="margin-bottom: 10px;">
-			<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item active" style="padding: 5px;min-height: 62px;background-color: #ffffff;">
-				<div style="float: left;"><img src="[#COVER#]" style="width: 50px;"></div>
+			<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+				<div style="float: left;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></div>
 				<div style="padding-left: 60px;margin-top: 7px;">
-					<div class="list-group-item-heading" style="margin-bottom: 0px;color: #333;">[#TITLE#]</div>
-					<p class="list-group-item-text" style="font-size: 1.1rem;margin-bottom: 0px;color: #333;">Обновлен: [#CREATED#] / Длительность [#DURATION#]</p>
+					<div class="list-group-item-heading" style="margin-bottom: 0px;">[#TITLE#]</div>
+					<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;"><#LANG_YAMUSIC_UPDATED#> [#CREATED#] / <#LANG_YAMUSIC_DURATION#> [#DURATION#]</p>
 				</div>
 			</a>
 		</div>
 		[#end PLAYLIST#]
+		</details>
+		[#if PLAYLIST_PERSONAL != ''#]
+		<details class="ym-group" data-group="personal" open>
+			<summary><#LANG_YAMUSIC_PERSONAL#></summary>
+			[#begin PLAYLIST_PERSONAL#]
+			<div class="list-group" style="margin-bottom: 10px;">
+				<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+					<div style="float: left;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></div>
+					<div style="padding-left: 60px;margin-top: 7px;">
+						<div class="list-group-item-heading" style="margin-bottom: 0px;">[#TITLE#]</div>
+						<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;">[#CREATED#][#if DURATION != ''#] / [#DURATION#][#endif#]</p>
+					</div>
+				</a>
+			</div>
+			[#end PLAYLIST_PERSONAL#]
+		</details>
+		[#endif#]
+		[#if PLAYLIST_YEAR != ''#]
+		<details class="ym-group" data-group="year" open>
+			<summary><#LANG_YAMUSIC_YEAR#></summary>
+			[#begin PLAYLIST_YEAR#]
+			<div class="list-group" style="margin-bottom: 10px;">
+				<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+					<div style="float: left;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></div>
+					<div style="padding-left: 60px;margin-top: 7px;">
+						<div class="list-group-item-heading" style="margin-bottom: 0px;">[#TITLE#]</div>
+						<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;">[#CREATED#][#if DURATION != ''#] / [#DURATION#][#endif#]</p>
+					</div>
+				</a>
+			</div>
+			[#end PLAYLIST_YEAR#]
+		</details>
+		[#endif#]
+		[#if PLAYLIST_EDITORIAL != ''#]
+		<details class="ym-group" data-group="editorial">
+			<summary><#LANG_YAMUSIC_EDITORIAL#></summary>
+			[#begin PLAYLIST_EDITORIAL#]
+			<div class="list-group" style="margin-bottom: 10px;">
+				<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+					<div style="float: left;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></div>
+					<div style="padding-left: 60px;margin-top: 7px;">
+						<div class="list-group-item-heading" style="margin-bottom: 0px;">[#TITLE#]</div>
+						<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;">[#CREATED#][#if DURATION != ''#] / [#DURATION#][#endif#]</p>
+					</div>
+				</a>
+			</div>
+			[#end PLAYLIST_EDITORIAL#]
+		</details>
+		[#endif#]
+		[#if PLAYLIST_ALBUMS != ''#]
+		<details class="ym-group" data-group="albums">
+			<summary><#LANG_YAMUSIC_ALBUMS#></summary>
+			[#begin PLAYLIST_ALBUMS#]
+			<div class="list-group" style="margin-bottom: 10px;">
+				<a href="?mode=loadPlayList&playlistID=[#PLAYLISTID#]" id="playlistList_[#PLAYLISTID#]" class="list-group-item" style="padding: 5px;min-height: 62px;">
+					<div style="float: left;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></div>
+					<div style="padding-left: 60px;margin-top: 7px;">
+						<div class="list-group-item-heading" style="margin-bottom: 0px;">[#TITLE#]</div>
+						<p class="list-group-item-text" style="font-size: 11px;margin-bottom: 0px;">[#CREATED#][#if DURATION != ''#] / [#DURATION#][#endif#]</p>
+					</div>
+				</a>
+			</div>
+			[#end PLAYLIST_ALBUMS#]
+		</details>
+		[#endif#]
 		<div class="text-center">
-			<form action="?" method="post" enctype="multipart/form-data">
+			<form action="?" method="get">
 				<input type="hidden" name="mode" value="reloadplaylist">
-				<button type="submit" class="btn btn-default">Обновить список плейлистов</button>
+				<button type="submit" class="btn btn-default"><#LANG_YAMUSIC_RELOAD_PLAYLISTS#></button>
 			</form>
 		</div>
 	</div>
-	<div class="col-xl-5 col-lg-5 col-md-5 col-sm-12 col-12">
+	<div class="col-xl-5 col-lg-5 col-md-5 col-sm-12 col-12 ym-col-tracks">
 		[#if ERRORSUBSCRIBE == 1#]
-			<div class="alert alert-warning text-center" role="alert" style="margin-bottom: 0px;color: white;font-size: 1.7rem;border-radius: 30px;background: linear-gradient(60deg, #5340e7, #7259c1, #8f7099, #aa8774, #c79e4c, #d8ab36);">
-				Проблема с подпиской. Мы обнаружили, что у введеного пользователя не активна подписка на Яндекс.Плюс.<br>
-				Работа модуля без подписки невозможна, он небыл добавлен.
+			<div class="alert alert-warning text-center" role="alert" style="margin-bottom: 0px;color: white;font-size: 17px;border-radius: 30px;background: linear-gradient(60deg, #5340e7, #7259c1, #8f7099, #aa8774, #c79e4c, #d8ab36);">
+				<#LANG_YAMUSIC_SUB_PROBLEM_NEW#><br>
+				<#LANG_YAMUSIC_SUB_REQUIRED_NOT_ADDED#>
 				<div class="text-center" style="margin-top: 15px">
-					<a href="https://plus.yandex.ru/" target="_blank" style="padding: 20px;color: white;background: #2400a4;font-size: 2rem;border-radius: 100px 20px 20px 100px;text-decoration: none;"><img src="/templates/yamusic/img/plus_cer.png" style="width: 100px;"> Купить подписку Я.Плюс</a>
+					<a href="https://plus.yandex.ru/" target="_blank" style="padding: 20px;color: white;background: #2400a4;font-size: 20px;border-radius: 100px 20px 20px 100px;text-decoration: none;"><img src="/templates/yamusic/img/plus_cer.png" style="width: 100px;"> <#LANG_YAMUSIC_BUY_PLUS#></a>
 				</div>
 			</div>
 		[#endif#]
+		[#if LOADING_BACKGROUND == 1#]
+			<div class="text-center" id="ymBgLoading" style="margin-top: 20px">
+				<img src="/templates/yamusic/img/load.gif" style="width: 60px;">
+				<div><#LANG_YAMUSIC_BG_LOADING#></div>
+			</div>
+			<script>
+				//The page shows what is stored; when the task ends it reloads only if the data changed,
+				//and never under playing music: then a link offers the update
+				(function waitTask() {
+					var shown = [#DATA_VERSION#];
+					setTimeout(function() {
+						$.getJSON('/modules/yamusic/ajax.php?action=taskStatus&_=' + Date.now(), function(r) {
+							if(r.responce == 1) {
+								waitTask();
+								return;
+							}
+							var url = window.location.href.replace(/([?&])view_mode=reload(&|$)/, '$1').replace(/[?&]$/, '');
+							var a = document.getElementById('musicPlayer');
+							if(r.version !== undefined && r.version == shown) {
+								$('#ymBgLoading').remove();
+							} else if(a && a.getAttribute('src') && !a.paused) {
+								$('#ymBgLoading').html('<a href="'+url+'" class="btn btn-default btn-sm"><i class="las la-sync"></i> <#LANG_YAMUSIC_BG_UPDATED#></a>');
+							} else {
+								window.location = url;
+							}
+						}).fail(waitTask);
+					}, 5000);
+				})();
+			</script>
+		[#endif LOADING_BACKGROUND#]
+		[#if BACKGROUND_FAILED == 1#]
+			<div class="alert alert-warning" style="margin-top: 10px;"><#LANG_YAMUSIC_BG_FAILED#> <code>php</code> <#LANG_YAMUSIC_BG_FAILED2#></div>
+		[#endif BACKGROUND_FAILED#]
 		[#if LOADPLAYLISTDONE == 1#]
 			<div class="text-center" style="margin-top: 20px">
-				<i class="las la-check-square" style="font-size: 10rem;color: green;"></i>
+				<i class="las la-check-square" style="font-size: 100px;color: green;"></i>
 				<div>
-					Ваши <b>данные загружены</b>! Теперь при выборе плейлиста модуль скачает список треков этого плейлиста с сервера Яндекс и запишет их в базу данных. Скачивание списка музыки может занять много времени, т.к. модуль обрабатывает каждый трек.
+					<#LANG_YAMUSIC_LOADED1#> <b><#LANG_YAMUSIC_LOADED2#></b>! <#LANG_YAMUSIC_LOADED3#>
 					<br>
-					В дальнейшем открытие скаченного плейлиста будет происходить быстро, т.к. все данные будут в вашей БД.
+					<#LANG_YAMUSIC_LOADED4#>
 					<br><br>
-					Выбирайте плейлист и погнали слушать!
+					<#LANG_YAMUSIC_LOADED5#>
 				</div>
 			</div>
 		[#else LOADPLAYLISTDONE#]
 		[#if TOTAL_PLAYLIST_NEEDLOAD == 1#]
 			<div class="text-center" style="margin-top: 20px">
-				<i class="las la-sync" style="font-size: 10rem;color: orange;"></i>
+				<i class="las la-sync" style="font-size: 100px;color: orange;"></i>
 				<div>
-					Мы не смогли выгрузить ваши треки автоматически. Сделайте это вручную или <a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103&p=119546#p119546" target="_blank">делайте это автоматически из скриптов</a>
+					<#LANG_YAMUSIC_NEEDLOAD1#> <a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103&p=119546#p119546" target="_blank"><#LANG_YAMUSIC_NEEDLOAD2#></a>
 					<br>
-					Загружайте треки и погнали! =)
+					<#LANG_YAMUSIC_NEEDLOAD3#>
 					<br><br>
 					<div class="text-center">
 						<form action="?" method="GET" enctype="multipart/form-data">
 							<input type="hidden" name="mode" value="[#PLAYLIST_CURRENT_SYSTEMNAME#]">
+							<input type="hidden" name="playlistID" value="[#PLAYLIST_CURRENT#]">
 							<input type="hidden" name="view_mode" value="reload">
-							<button type="submit" class="btn btn-success">Обновить список треков</button>
+							<button type="submit" class="btn btn-success"><#LANG_YAMUSIC_RELOAD_TRACKS#></button>
 						</form>
 					</div>
 				</div>
 			</div>
 		[#else TOTAL_PLAYLIST_NEEDLOAD#]
-		<h4 style="margin-bottom: 0px;">Плейлист: <b>[#PLAYLIST_CURRENT_NAME#]</b>
-		<p>ID плейлиста: [#PLAYLIST_CURRENT#], всего треков [#TOTAL_PLAYLIST_TRACKS#], показано [#TOTAL_PLAYLIST_SHOWTRACKS#]</p>
+		<h4 style="margin-bottom: 0px;"><#LANG_YAMUSIC_PLAYLIST#> <b>[#PLAYLIST_CURRENT_NAME#]</b>
+		<p><#LANG_YAMUSIC_PLAYLIST_ID#> [#PLAYLIST_CURRENT#], <#LANG_YAMUSIC_TRACKS_TOTAL#> [#TOTAL_PLAYLIST_TRACKS#], <#LANG_YAMUSIC_TRACKS_SHOWN#> [#TOTAL_PLAYLIST_SHOWTRACKS#]</p>
+		<p>
+			[#if PLAYLIST_CURRENT_SYSTEMNAME != ''#]<a class="btn btn-default btn-sm" href="?mode=[#PLAYLIST_CURRENT_SYSTEMNAME#]&playlistID=[#PLAYLIST_CURRENT#]&view_mode=reload"><i class="las la-sync"></i> <#LANG_YAMUSIC_RELOAD#></a>[#endif#]
+			<button type="button" class="btn btn-default btn-sm ym-exp-only" id="downloadAllBtn" onclick="downloadAllTracks();"><i class="las la-download"></i> <#LANG_YAMUSIC_DOWNLOAD_ALL#></button>
+			<button type="button" class="btn btn-default btn-sm" id="ymPlaylistToTerminal" style="[#if FULL_PATH_FOR_PLAYLIST_M3U == ''#]display:none;[#endif#]" onclick="sendUrlOnTerminal(window.ymPlaylistM3u, this);"><i class="las la-terminal"></i> <#LANG_YAMUSIC_PLAYLIST_TO_TERMINAL#></button>
+			
+		</p>
 		<hr>
-		<table class="table table-stripped" style="font-size: 1.2rem;">
+		<table class="table table-stripped" style="font-size: 12px;">
 			<tbody>
 				[#begin PLAYLIST_MUSICLIST#]
-					<tr class="clearTRNowTrack" style="border: 1px solid #e7e7e7;border-radius: 10px;" id="trsong_[#SONGID#]">
-						<td valign="middle" style="border-top: 0px;vertical-align: middle;"><img src="[#COVER#]" style="width: 50px;"></td>
+					<tr class="clearTRNowTrack" style="border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 10px;" id="trsong_[#SONGID#]">
+						<td valign="middle" style="border-top: 0px;vertical-align: middle;"><img src="[#COVER#]" loading="lazy" style="width: 50px;"></td>
 						<td valign="middle" style="border-top: 0px;vertical-align: middle;">[#ARTISTS#] - [#NAMESONG#]</td>
 						<td valign="middle" style="border-top: 0px;vertical-align: middle;">[#DURATION#]</td>
-						<td valign="middle" style="border-top: 0px;vertical-align: middle;width: 40%;text-align: right;">
-							<i id="likeIcon_[#SONGID#]" class="[#if ISLIKE == 1#]las[#else#]lar[#endif#] la-heart" onclick="like('<#ACCOUNT_TOKEN#>', '[#if ISLIKE == 1#]del[#else#]add[#endif#]', '[#SONGID#]', '[#if CHART==1#]<#ACCOUNT_UID#>[#else#][#OWNER#][#endif#]');" style="font-size: 3rem;color: #f94474;vertical-align: super;"></i>
+						<td valign="middle" style="border-top: 0px;vertical-align: middle;width: 1%;white-space: nowrap;text-align: right;">
+							<div class="ym-track-acts">
+							<i id="likeIcon_[#SONGID#]" class="[#if ISLIKE == 1#]las[#else#]lar[#endif#] la-heart ym-act" onclick="like('[#if ISLIKE == 1#]del[#else#]add[#endif#]', '[#SONGID#]', '[#if CHART==1#]<#ACCOUNT_UID#>[#else#][#OWNER#][#endif#]');" style="font-size: 24px;color: #f94474;vertical-align: super;"></i>
 							
-							<i class="las la-tv showSendOnTVAllIcon" onclick="sendOnTV($('#selectForTV').val(), '[#SONGID#]');" style="font-size: 4rem;display:none;"></i>
+							<i class="las la-tv showSendOnTVAllIcon ym-act" title="<#LANG_YAMUSIC_SEND_TV#>" onclick="sendOnTV($('#selectForTV').val(), '[#SONGID#]', this);" style="font-size: 26px;display:none;"></i>
 							
-							<img src="/templates/yamusic/img/load.gif" id="startPlayMusicLoad_[#SONGID#]" style="width: 40px;vertical-align: top;display: none;">
+							<a class="trackDownloadLink ym-act ym-exp-only" onclick="ymActState(this, 'ok');ymToast('<#LANG_YAMUSIC_DOWNLOAD_STARTED#>');" href="/modules/yamusic/pl.php?playlistID=[#PLAYLISTID#]&owner=[#OWNER#]&songID=[#SONGID#]&download=1" download="[#FILENAME#]" title="<#LANG_YAMUSIC_DOWNLOAD#>" style="color: inherit;text-decoration: none;"><i class="las la-download" style="font-size: 24px;vertical-align: super;"></i></a>
 							
-							<i class="las la-play clearBottonPlay" style="font-size: 4rem;color: #5cb85c;" id="startPlayMusic_[#SONGID#]" onclick="$('#playlistMusic').text('<#PLAYLIST_CURRENT#>');$('#ownerMusic').text('[#OWNER#]');$('#playSongCommand').text('[#SONGID#]');startPlayMusic();"></i>
-							<i class="las la-pause-circle clearBottonPause" style="font-size: 4rem;display:none;color: #b35b81;" id="pausePlayMusic_[#SONGID#]" onclick="pausePlayMusic();"></i>
+							<i class="las la-terminal ym-act" title="<#LANG_YAMUSIC_SEND_TERMINAL#>" onclick="sendUrlOnTerminal('<#INTERNAL_BASE#>/modules/yamusic/pl.php?playlistID=[#PLAYLISTID#]&owner=[#OWNER#]&songID=[#SONGID#]', this);" style="font-size: 24px;vertical-align: super;cursor: pointer;"></i>
+							
+							<img src="/templates/yamusic/img/load.gif" id="startPlayMusicLoad_[#SONGID#]" style="width: 30px;vertical-align: top;display: none;">
+							
+							<i class="las la-play clearBottonPlay ym-act" style="font-size: 26px;color: #5cb85c;" id="startPlayMusic_[#SONGID#]" onclick="$('#playlistMusic').text('<#PLAYLIST_CURRENT#>');$('#ownerMusic').text('[#OWNER#]');$('#playSongCommand').text('[#SONGID#]');startPlayMusic();"></i>
+							<i class="las la-pause-circle clearBottonPause ym-act" style="font-size: 26px;display:none;color: #b35b81;" id="pausePlayMusic_[#SONGID#]" onclick="pausePlayMusic();"></i>
+							</div>
 						</td>
 						
 					</tr>
@@ -515,40 +1188,60 @@
 		[#endif TOTAL_PLAYLIST_NEEDLOAD#]
 		[#endif LOADPLAYLISTDONE#]
 	</div>
-	<div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12" style="">
-		<h4>Настройки и управление</h4>
-		<ul class="list-group">
+	<div class="col-xl-4 col-lg-4 col-md-4 col-sm-12 col-12 ym-col-settings">
+		<h4><#LANG_YAMUSIC_SETTINGS#></h4>
+		<ul class="list-group ym-settings">
 			<li class="list-group-item">
-				<span style="float: right;background-color: white;padding: 0px;color: black;">
-					<select style="vertical-align: text-bottom;" [#if ISHAVELGTV_FLAG != 1#]disabled[#endif#] onChange="if(!$(this).val()) { $('#playOnTVIcon').hide();$('.showSendOnTVAllIcon').hide(); } else { $('#playOnTVIcon').show();$('.showSendOnTVAllIcon').show(); }" id="selectForTV">
-					[#if ISHAVELGTV_FLAG != 1#]<option>Нет доступных ТВ</option>[#else#]<option value="">На какой ТВ отправить?</option>[#endif#]
+				<span class="ym-set-label"><i class="las la-tv"></i> <#LANG_YAMUSIC_SEND_TV#></span>
+				<span class="ym-set-ctl">
+					[#if ISHAVELGTV_FLAG != 1#]
+					<span style="color: var(--mj-color-muted, #6a6a6a);"><#LANG_YAMUSIC_NO_TV#></span>
+					[#else#]
+					<select class="form-control input-sm" style="width: auto;" onChange="if(!$(this).val()) { $('#playOnTVIcon').hide();$('.showSendOnTVAllIcon').hide(); } else { $('#playOnTVIcon').show();$('.showSendOnTVAllIcon').show(); }" id="selectForTV">
+					<option value=""><#LANG_YAMUSIC_WHICH_TV#></option>
 					[#begin ISHAVELGTV_ARRAY#]
-						<option value="[#OBJ#].[#PROP#]">ТВ №[#DEVICE_ID#] -> [#OBJ#].[#PROP#]</option>
+						<option value="[#OBJ#].[#PROP#]"><#LANG_YAMUSIC_TV_NO#>[#DEVICE_ID#] -> [#OBJ#].[#PROP#]</option>
 					[#end ISHAVELGTV_ARRAY#]
 					</select>
-					
-					<i class="las la-play" style="font-size: 2rem;color: #5cb85c;display:none;cursor:pointer" id="playOnTVIcon" onclick="sendOnTV($('#selectForTV').val());"></i>
+					<i class="las la-play" style="font-size: 20px;color: #5cb85c;display:none;cursor:pointer" id="playOnTVIcon" onclick="sendOnTV($('#selectForTV').val(), '', this);"></i>
+					[#endif#]
 				</span>
-				<i class="las la-tv" style="font-size: 2rem;color: black;vertical-align: top;"></i> Отправить на ТВ
 			</li>
 			<li class="list-group-item noneTerminalDiv" [#if MAIN_TERMINAL == '' OR FULL_PATH_FOR_PLAYLIST_M3U == ''#]style="display:none;"[#endif#]>
-				<span style="float: right;background-color: white;padding: 0px;color: black;cursor:pointer;">
-					<span style="vertical-align: top;font-weight: bold;border: 1px solid #276d09;padding: 5px 10px 5px 10px;border-radius: 5px;background: #5cb85c;color: white;" onClick="sendOnTerminal('[#FULL_PATH_FOR_PLAYLIST_M3U#]', $('#terminalName').val());" id="sendOnTerminalBtn"><i class="las la-terminal" ></i> <span>[#MAIN_TERMINAL#]</span></span>
+				<span class="ym-set-label"><i class="las la-terminal"></i> <#LANG_YAMUSIC_SEND_TERMINAL#></span>
+				<span class="ym-set-ctl">
+					<button type="button" class="btn btn-success btn-sm" onClick="sendOnTerminal(window.ymPlaylistM3u, $('#terminalName').val(), this);" id="sendOnTerminalBtn"><i class="las la-terminal"></i> <span>[#MAIN_TERMINAL#]</span></button>
 				</span>
-				<i class="las la-terminal" style="font-size: 2rem;color: black;vertical-align: top;"></i> Отправить на терминал
-			</li>
-			
-			<li class="list-group-item">
-				<span style="float: right;background-color: white;padding: 0px;color: black;cursor:pointer;" data-toggle="modal" data-target="#volumeControl">
-					<span style="vertical-align: top;font-weight: bold;border: 1px solid gray;padding: 5px 10px 5px 10px;border-radius: 5px;background: #6c757d;color: white;">Открыть</span>
-				</span>
-				<i class="las la-volume-up" style="font-size: 2rem;color: black;vertical-align: top;"></i> Громкость
 			</li>
 			<li class="list-group-item">
-				<span style="float: right;background-color: white;padding: 0px;color: black;cursor:pointer;" data-toggle="modal" data-target="#terminalSettings">
-					<span style="vertical-align: top;font-weight: bold;border: 1px solid gray;padding: 5px 10px 5px 10px;border-radius: 5px;background: #6c757d;color: white;">Открыть</span>
+				<span class="ym-set-label"><i class="las la-redo-alt"></i> <#LANG_YAMUSIC_AFTER_PLAYLIST#></span>
+				<span class="ym-set-ctl">
+					<select id="ymAfterPlaylist" class="form-control input-sm" style="width: auto;" onchange="saveAfterPlaylist(this.value);"><option value="stop"[#if AFTER_PLAYLIST == 'stop'#] selected[#endif#]><#LANG_YAMUSIC_AFTER_STOP#></option><option value="repeat"[#if AFTER_PLAYLIST == 'repeat'#] selected[#endif#]><#LANG_YAMUSIC_AFTER_REPEAT#></option><option value="next"[#if AFTER_PLAYLIST == 'next'#] selected[#endif#]><#LANG_YAMUSIC_AFTER_NEXT#></option></select>
 				</span>
-				<i class="las la-share-square" style="font-size: 2rem;color: black;vertical-align: top;"></i> Настройки терминалов
+			</li>
+			<li class="list-group-item">
+				<span class="ym-set-label"><i class="las la-random"></i> <#LANG_YAMUSIC_CROSSFADE#></span>
+				<span class="ym-set-ctl">
+					<select id="ymCrossfade" class="form-control input-sm" style="width: auto;" onchange="saveCrossfade(this.value);"><option value="0"[#if CROSSFADE == 0#] selected[#endif#]><#LANG_YAMUSIC_CROSSFADE_OFF#></option><option value="3"[#if CROSSFADE == 3#] selected[#endif#]>3 <#LANG_YAMUSIC_SEC#></option><option value="5"[#if CROSSFADE == 5#] selected[#endif#]>5 <#LANG_YAMUSIC_SEC#></option><option value="8"[#if CROSSFADE == 8#] selected[#endif#]>8 <#LANG_YAMUSIC_SEC#></option><option value="12"[#if CROSSFADE == 12#] selected[#endif#]>12 <#LANG_YAMUSIC_SEC#></option></select>
+				</span>
+			</li>
+			<li class="list-group-item">
+				<span class="ym-set-label"><i class="las la-volume-up"></i> <#LANG_YAMUSIC_VOLUME#></span>
+				<span class="ym-set-ctl">
+					<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#volumeControl"><#LANG_YAMUSIC_OPEN_BTN#></button>
+				</span>
+			</li>
+			<li class="list-group-item">
+				<span class="ym-set-label"><i class="las la-share-square"></i> <#LANG_YAMUSIC_TERMINAL_SETTINGS#></span>
+				<span class="ym-set-ctl">
+					<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#terminalSettings"><#LANG_YAMUSIC_OPEN_BTN#></button>
+				</span>
+			</li>
+			<li class="list-group-item ym-exp-only">
+				<span class="ym-set-label"><i class="las la-stethoscope"></i> <#LANG_YAMUSIC_DIAG#></span>
+				<span class="ym-set-ctl">
+					<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-bs-toggle="modal" data-target="#ymDiagModal" data-bs-target="#ymDiagModal"><#LANG_YAMUSIC_OPEN_BTN#></button>
+				</span>
 			</li>
 		</ul>
 	</div>
@@ -556,26 +1249,30 @@
 	<div id="backgroundCoverBlur" style=""></div>
 	
 	<div id="hideWhenNoneMusic" style="display:none;position: fixed;z-index: 99;height: 150px;width: 300px;padding: 15px;border-radius: 20px 20px 0px 0px;bottom: 0;right: 0;margin-right: 10px;">
+		<div class="ym-player-tools">
+			<i class="las la-external-link-alt" id="ymDockBtn" title="<#LANG_YAMUSIC_DOCK_ADMIN#>" onclick="ymDock.toggle();" style="font-size: 23px;margin-left: 15px;vertical-align: super;cursor: pointer;"></i>
+			<span class="ymTermPick ym-act" id="ymTermPick" title="<#LANG_YAMUSIC_SEND_TRACK_TERMINAL#>" style="[#if PLAYER_TERMINAL_BTN != 1#]display:none;[#endif#]"><i class="lab la-chromecast"></i><select aria-label="<#LANG_YAMUSIC_SEND_TRACK_TERMINAL#>" data-base="[#INTERNAL_BASE#]" data-fallback="[#FULL_PATH_FOR_PLAYLIST_M3U#]" onchange="ymTerminalPick(this, function(ok, text) { ymToast(text, ok ? 'ok' : 'fail'); });"><option value=""><#LANG_YAMUSIC_SEND_TRACK_TERMINAL#>:</option>[#begin TERMINALS_LIST#]<option value="[#NAME#]"[#if CANPLAY != 1#] disabled[#endif#]>[#TITLE#][#if CANPLAY != 1#] (<#LANG_YAMUSIC_CANNOT_PLAY#>)[#endif#]</option>[#end TERMINALS_LIST#]</select></span>
+		</div>
 		<div style="float: left;">
 			<img id="coverSong" src="/templates/yamusic/img/yamusic_logo_full.png" style="width: 50px;border: 1px solid white;">
 		</div>
 		<div style="margin-left: 60px;padding-top: 4px;font-weight: 100;">
-			<span id="songName" style="font-weight: bold;background: white;border-radius: 5px 5px 5px 0px;padding: 2px 5px 2px 5px;"></span><br>
-			<span id="artistsName" style="background: white;padding: 2px 5px 2px 5px;border-radius: 0px 0px 5px 5px;"></span>
+			<span id="songName" style="font-weight: bold;background: var(--mj-color-bg, #fff);color: var(--mj-color-fg, #333);border-radius: 5px 5px 5px 0px;padding: 2px 5px 2px 5px;"></span><br>
+			<span id="artistsName" style="background: var(--mj-color-bg, #fff);color: var(--mj-color-fg, #333);padding: 2px 5px 2px 5px;border-radius: 0px 0px 5px 5px;"></span>
 		</div>
 		
 		<div id="buttonControl" class="text-center playerDefaul" style="">
-			<i class="las la-volume-up" data-toggle="modal" data-target="#volumeControl" id="volumeBotton" style="display: none;font-size: 2.3rem;margin-right: 15px;vertical-align: super;"></i>
+			<i class="las la-volume-up" data-toggle="modal" data-target="#volumeControl" id="volumeBotton" style="display: none;font-size: 23px;margin-right: 15px;vertical-align: super;"></i>
 		
-			<i class="las la-backward" style="font-size: 4rem;color: #5d5386;margin-right: 15px;display:none;" id="prevTrack" onClick="prevPlayMusic();"></i>
+			<i class="las la-backward" style="font-size: 40px;color: var(--ym-nav, #5d5386);margin-right: 15px;display:none;" id="prevTrack" onClick="prevPlayMusic();"></i>
 			
 			<img src="/templates/yamusic/img/load.gif" id="startPlayMusicLoad" style="width: 40px;vertical-align: top;display: none;">
 			
-			<i class="las la-play" style="font-size: 4rem;color: #5cb85c;" id="startPlayMusic" onclick="startPlayMusic();"></i>
-			<i class="las la-pause-circle" style="font-size: 4rem;display:none;color: #b35b81;" id="pausePlayMusic" onclick="pausePlayMusic();"></i>
-			<i class="las la-forward" style="font-size: 4rem;color: #5d5386;margin-left: 15px;display:none;" id="nextTrack" onClick="nextPlayMusic();"></i>
+			<i class="las la-play" style="font-size: 40px;color: #5cb85c;" id="startPlayMusic" onclick="startPlayMusic();"></i>
+			<i class="las la-pause-circle" style="font-size: 40px;display:none;color: #b35b81;" id="pausePlayMusic" onclick="pausePlayMusic();"></i>
+			<i class="las la-forward" style="font-size: 40px;color: var(--ym-nav, #5d5386);margin-left: 15px;display:none;" id="nextTrack" onClick="nextPlayMusic();"></i>
 			
-			<i class="las la-random" id="shaffleBotton" onclick="shaffleMusicTrack();" style="display:none;font-size: 2.3rem;margin-left: 15px;vertical-align: super;"></i>
+			<i class="las la-random" id="shaffleBotton" onclick="shaffleMusicTrack();" style="display:none;font-size: 23px;margin-left: 15px;vertical-align: super;"></i>
 			
 			<audio id="musicPlayer" src="" preload="auto"></audio>
 
@@ -588,55 +1285,95 @@
 	</div>
 </div>
 
+<div class="modal fade" id="ymDiagModal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header ym-modal-head">
+				<h4 class="modal-title"><i class="las la-stethoscope"></i> <#LANG_YAMUSIC_DIAG#></h4>
+				<button type="button" class="ym-modal-x" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');" title="<#LANG_YAMUSIC_CLOSE#>" aria-label="<#LANG_YAMUSIC_CLOSE#>"><i class="las la-times"></i></button>
+			</div>
+			<div class="modal-body ym-diag" id="ymDiagBody"><img src="/templates/yamusic/img/load.gif" style="width: 24px;"></div>
+		</div>
+	</div>
+</div>
+
 <div class="modal fade" id="terminalSettings" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
-			<div class="modal-header">
-				<h4 class="modal-title">Настройки терминалов</h4>
+			<div class="modal-header ym-modal-head">
+				<h4 class="modal-title"><#LANG_YAMUSIC_TERMINAL_SETTINGS#></h4>
+				<button type="button" class="ym-modal-x" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');" title="<#LANG_YAMUSIC_CLOSE#>" aria-label="<#LANG_YAMUSIC_CLOSE#>"><i class="las la-times"></i></button>
 			</div>
 			<div class="modal-body">
 				<div class="row" style="margin-bottom: 15px;">
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						Терминал по умолчанию:
+						<#LANG_YAMUSIC_DEFAULT_TERMINAL#>
 					</div>
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						<input type="text" id="terminalName" value="[#MAIN_TERMINAL#]" style="outline: none;border: 1px solid gray;width: 100%;text-align: center;border-radius: 5px;font-weight: bold;background: #f7f7f7;">
-					</div>
-				</div>
-				<div class="row" style="margin-bottom: 15px;">
-					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						Тип потока:
-					</div>
-					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						<select style="vertical-align: text-bottom;width: 100%;padding: 2px;background: #f7f7f7;border-radius: 5px;" id="streamType" onChange="potokType($(this).val());">
-							<option value="playlist" [#if TERMINAL_POTOK_TYPE == 'playlist'#]selected readonly[#endif#]>Плейлист .m3u</option>
-							<option value="onepage" [#if TERMINAL_POTOK_TYPE == 'onepage'#]selected readonly[#endif#]>Единый поток, без плейлиста</option>
+						<select id="terminalName" class="form-control">
+							<option value="">—</option>
+							[#begin TERMINALS_LIST#]
+							<option value="[#NAME#]" [#SELECTED#][#if CANPLAY != 1#][#if SELECTED == ""#] disabled[#endif#][#endif#]>[#TITLE#] ([#NAME#])[#if CANPLAY != 1#] — <#LANG_YAMUSIC_CANNOT_PLAY#>[#endif#]</option>
+							[#end TERMINALS_LIST#]
 						</select>
 					</div>
 				</div>
 				<div class="row" style="margin-bottom: 15px;">
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						Состояние плейлиста:
+						<#LANG_YAMUSIC_EXTERNAL_URL#>
 					</div>
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						[#if FULL_PATH_FOR_PLAYLIST_M3U != ''#]
-							<span style="color: green;"><i class="las la-podcast"></i> Сформирован</span>
-						[#else#]
-							<span style="color: red;cursor: pointer;" onClick="genPLS('[#PLAYLIST_CURRENT#]', '[#ACCOUNT_UID#]');$(this).text('Создаем плейлист...');"><i class="las la-podcast"></i> Не сформирован, создать?</span>
-						[#endif#]
+						<input type="text" id="externalUrl" class="form-control" value="[#EXTERNAL_URL#]" placeholder="https://example.keenetic.pro" style="text-align: center;">
+					</div>
+				</div>
+				<div class="row" style="margin-bottom: 15px;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_STREAM_TYPE#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<select class="form-control" id="streamType" onChange="potokType($(this).val());">
+							<option value="playlist" [#if TERMINAL_POTOK_TYPE == 'playlist'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_M3U#></option>
+							<option value="onepage" [#if TERMINAL_POTOK_TYPE == 'onepage'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_SINGLE#></option>
+						</select>
+					</div>
+				</div>
+				<div class="row" style="margin-bottom: 15px;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_PLAYLIST_STATE#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<span id="ymPlsReady" style="color: green;[#if FULL_PATH_FOR_PLAYLIST_M3U == ''#]display:none;[#endif#]"><i class="las la-podcast"></i> <#LANG_YAMUSIC_PLAYLIST_READY#> <span class="ym-exp-only"><a id="ymPlsLink" href="[#if FULL_PATH_FOR_PLAYLIST_M3U != ''#][#FULL_PATH_FOR_PLAYLIST_M3U#][#else#]#[#endif#]"><#LANG_YAMUSIC_DOWNLOAD#></a> | <a id="ymPlsLinkExt" href="[#if FULL_PATH_FOR_PLAYLIST_M3U_EXT != ''#][#FULL_PATH_FOR_PLAYLIST_M3U_EXT#][#else#]#[#endif#]"><#LANG_YAMUSIC_DOWNLOAD_EXT#></a></span></span>
+						<span id="ymPlsCreate" style="color: red;cursor: pointer;[#if FULL_PATH_FOR_PLAYLIST_M3U != ''#]display:none;[#endif#]" onClick="genPLS('[#PLAYLIST_CURRENT#]', '[#ACCOUNT_UID#]');$(this).find('.ym-pls-text').text('<#LANG_YAMUSIC_PLAYLIST_CREATING#>');"><i class="las la-podcast"></i> <span class="ym-pls-text"><#LANG_YAMUSIC_PLAYLIST_CREATE#></span></span>
+					</div>
+				</div>
+				<div class="row" style="margin-bottom: 15px;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_PLAYER_TERMINAL_BTN#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<label style="font-weight: normal;cursor: pointer;"><input type="checkbox" id="playerTerminalBtn" [#if PLAYER_TERMINAL_BTN == 1#]checked[#endif#] onchange="savePlayerTerminalBtn(this.checked);"> <#LANG_YAMUSIC_SHOW#></label>
+					</div>
+				</div>
+				<div class="row ym-exp-only" style="margin-bottom: 15px;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_EXPERIMENTAL#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<label style="font-weight: normal;cursor: pointer;"><input type="checkbox" id="ymExpDownloads" [#if EXPERIMENTAL == 1#]checked[#endif#] onchange="saveExperimental(this.checked);"> <#LANG_YAMUSIC_EXP_DOWNLOADS#></label>
 					</div>
 				</div>
 				<div class="row noneTerminalDiv" [#if MAIN_TERMINAL == '' OR FULL_PATH_FOR_PLAYLIST_M3U == ''#]style="display:none;"[#endif#]>
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						Проверить работу
+						<#LANG_YAMUSIC_TEST#>
 					</div>
 					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
-						<span style="color: #fff;background-color: #5cb85c;border-color: #4cae4c;padding: 8px;border-radius: 3px;cursor: pointer;font-size: 1rem;" onClick="sendOnTerminal('[#FULL_PATH_FOR_PLAYLIST_M3U#]', $('#terminalName').val());" id="testBtnTerminal"><i class="las la-play-circle"></i> Отправить на терминал: <span id="terminalNameTest">[#MAIN_TERMINAL#]</span></span>
+						<span class="btn btn-success btn-sm" onClick="sendOnTerminal(window.ymPlaylistM3u, $('#terminalName').val(), this);" id="testBtnTerminal"><i class="las la-play-circle"></i> <#LANG_YAMUSIC_SEND_TERMINAL#>: <span id="terminalNameTest">[#MAIN_TERMINAL#]</span></span>
 					</div>
 				</div>
 				<div class="row" style="margin-top: 25px;">
 					<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 text-center" style="">
-						<button type="button" onClick="saveTerminal($('#terminalName').val());$('#terminalNameTest').text($('#terminalName').val());" class="btn btn-success">Сохранить</button>
+						<button type="button" onClick="saveExternalUrl($('#externalUrl').val());saveTerminal($('#terminalName').val());$('#terminalNameTest').text($('#terminalName').val());" class="btn btn-success"><#LANG_YAMUSIC_SAVE#></button>
+						<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');"><#LANG_YAMUSIC_CLOSE#></button>
 					</div>
 				</div>
 			</div>
@@ -646,31 +1383,32 @@
 <div class="modal fade" id="volumeControl" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
 	<div class="modal-dialog" role="document">
 		<div class="modal-content">
-			<div class="modal-header">
-				<h4 class="modal-title">Громкость медиа</h4>
+			<div class="modal-header ym-modal-head">
+				<h4 class="modal-title"><#LANG_YAMUSIC_MEDIA_VOLUME#></h4>
+				<button type="button" class="ym-modal-x" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');" title="<#LANG_YAMUSIC_CLOSE#>" aria-label="<#LANG_YAMUSIC_CLOSE#>"><i class="las la-times"></i></button>
 			</div>
 			<div class="modal-body">
-				<p>Установите постоянную громкость медиа для модуля. При любом использовании будет установлена ​​указанная громкость.</p>
-				<h4 style="border-top: 1px solid #e7e7e7;padding-top: 10px;">Громкость для ПУ и сцен: (PUANDSCENE)</h4>
+				<p><#LANG_YAMUSIC_MEDIA_VOLUME_DESC#></p>
+				<h4 style="border-top: 1px solid var(--mj-color-border, #e7e7e7);padding-top: 10px;"><#LANG_YAMUSIC_VOLUME_SCENES#> (PUANDSCENE)</h4>
 				<div>
-					<div class="text-center" style="font-size: 4rem;">
+					<div class="text-center" style="font-size: 40px;">
 						<i class="las la-volume-up"></i> <span id="setShowVolume_PUANDSCENE"></span>%
 					</div>
-					<input type="range" id="volumeSetControl_PUANDSCENE" onChange="rangeVolumeSet('PUANDSCENE')" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid #D4D4D4;" value="0">
+					<input type="range" id="volumeSetControl_PUANDSCENE" onChange="rangeVolumeSet('PUANDSCENE')" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid var(--mj-color-border, #D4D4D4);" value="0">
 				</div>
-				<h4 style="border-top: 1px solid #e7e7e7;padding-top: 10px;">Громкость для ТВ LGWEBOS: (TVLG)</h4>
+				<h4 style="border-top: 1px solid var(--mj-color-border, #e7e7e7);padding-top: 10px;"><#LANG_YAMUSIC_VOLUME_TV#> (TVLG)</h4>
 				<div>
-					<div class="text-center" style="font-size: 4rem;">
+					<div class="text-center" style="font-size: 40px;">
 						<i class="las la-volume-up"></i> <span id="setShowVolume_TVLG"></span>%
 					</div>
-					<input type="range" id="volumeSetControl_TVLG" onChange="rangeVolumeSet('TVLG')" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid #D4D4D4;" value="0">
+					<input type="range" id="volumeSetControl_TVLG" onChange="rangeVolumeSet('TVLG')" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid var(--mj-color-border, #D4D4D4);" value="0">
 				</div>
-				<h4 style="border-top: 1px solid #e7e7e7;padding-top: 10px;">Громкость для терминалов: (TERMINALVOL)</h4>
+				<h4 style="border-top: 1px solid var(--mj-color-border, #e7e7e7);padding-top: 10px;"><#LANG_YAMUSIC_VOLUME_TERMINALS#> (TERMINALVOL)</h4>
 				<div>
-					<div class="text-center" style="font-size: 4rem;">
+					<div class="text-center" style="font-size: 40px;">
 						<i class="las la-volume-up"></i> <span id="setShowVolume_TERMINALVOL"></span>%
 					</div>
-					<input type="range" id="volumeSetControl_TERMINALVOL" onChange="rangeVolumeSet('TERMINALVOL');" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid #D4D4D4;" value="0">
+					<input type="range" id="volumeSetControl_TERMINALVOL" onChange="rangeVolumeSet('TERMINALVOL');" min="0" max="100" style="width: 100%;-webkit-appearance: none;border-radius: 2px;height: 10px;outline: none;border: 1px solid var(--mj-color-border, #D4D4D4);" value="0">
 				</div>
 			</div>
 		</div>

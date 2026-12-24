@@ -1,67 +1,72 @@
-<nav class="navbar navbar-default" style="z-index: 0;">
+<style>.ym-token-help {margin-top: 6px;font-size: 12px;color: var(--mj-color-muted, #6a6a6a);} .ym-token-help > span {display: block;}</style>
+<div class="navbar navbar-default ym-module-nav" role="navigation" style="z-index: 0;">
 	<div class="container-fluid">
-	  <div class="navbar-header" style="border-right: 1px solid #e7e7e7;">
-			<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+	  <div class="navbar-header" style="border-right: 1px solid var(--mj-color-border, #e7e7e7);">
+			<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#ymNavbar" aria-expanded="false" aria-controls="ymNavbar">
 			<span class="sr-only">Toggle navigation</span>
 			<span class="icon-bar"></span>
 			<span class="icon-bar"></span>
 			<span class="icon-bar"></span>
 			</button>
-			<a class="navbar-brand" href="?"><img src="/img/modules/yamusic.png" style="width: 20px;"> Яндекс.Музыка</a>
+			<a class="navbar-brand" href="?"><img src="/img/modules/yamusic.png" style="width: 20px;display: inline-block;vertical-align: text-bottom;margin-right: 4px;"> <#LANG_YAMUSIC_TITLE#></a>
 		</div>
-		<div id="navbar" class="navbar-collapse collapse">
+		<div id="ymNavbar" class="navbar-collapse collapse">
 			<ul class="nav navbar-nav navbar-right">
-				<li style="border-right: 1px solid #e7e7e7;"><a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103#p119231" target="_blank" style="color: #ff4f67;"><img src="/templates/yamusic/img/like.png" style="width: 19px;vertical-align: sub;"> Нравится? Ставь лайк!</a></li>
-				<li><a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103#p119231" target="_blank"><i class="las la-comment-dots" style="font-size: 1.9rem;vertical-align: top;"></i> Обсуждение на форуме</a></li>
+				<li style="border-right: 1px solid var(--mj-color-border, #e7e7e7);"><a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103#p119231" target="_blank" style="color: #ff4f67;"><img src="/templates/yamusic/img/like.png" style="width: 19px;vertical-align: sub;"> <#LANG_YAMUSIC_LIKE_IT#></a></li>
+				<li><a href="https://mjdm.ru/forum/viewtopic.php?f=5&t=7103#p119231" target="_blank"><i class="las la-comment-dots" style="font-size: 19px;vertical-align: top;"></i> <#LANG_YAMUSIC_FORUM#></a></li>
 			</ul>
 		</div>
 	</div>
-</nav>
+</div>
 [#if ISUSER == 1#]
 	[#inc action_admin_success.html#]
 [#else#]
-<div class="row" style="border: 1px solid #e7e7e7;border-radius: 5px;padding-top: 10px;padding-bottom: 10px;margin-top: 15px;">
+<div class="row" style="border: 1px solid var(--mj-color-border, #e7e7e7);border-radius: 5px;padding-top: 10px;padding-bottom: 10px;margin-top: 15px;">
 	<div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 text-center">
 		<img src="/templates/yamusic/img/yamusic_logo_full.png" style="width: 400px;">
-		<h4 style="margin: 0px;font-weight:bold">Привет! Давай настроим модуль!</h4>
+		<h4 style="margin: 0px;font-weight:bold"><#LANG_YAMUSIC_WELCOME#></h4>
 		<br>
-		<p>Модуль позволяет подключиться к вашему аккаунту в Яндекс.Музыка и воспроизводить их из ваших сцен.<br>
-		Логины и пароли остаются только у Вас и никуда не передаются, доступ к сервису через токен.<br>
-		Логин и пароль нужен только для получения токена.<br>
-		<b style="color: red;">Важно!</b> Яндекс может прислать Вам уведомление о подозрительном входе!
-		<br><br>
-		Мы не хотим лишать Яндекс заработка на рекламе и создавать ему проблем с авторским правом,<br>поэтому работа модуля возможна только при наличии подписки Яндекс.Плюс.<br>Так же напоминаем, что скачать музыку используя модуль невозможно, только потоковое прослушивание.
+		<p><#LANG_YAMUSIC_INTRO1#><br>
+		<#LANG_YAMUSIC_INTRO2#><br>
+		<br>
+		<#LANG_YAMUSIC_INTRO3#><br><#LANG_YAMUSIC_INTRO4#>
 		</p>
 		[#if ERRORSUBSCRIBE == 1#]
-			<div class="alert alert-warning text-center" role="alert" style="margin-top: 50px;margin-bottom: 0px;color: white;font-size: 2rem;border-radius: 30px;background: linear-gradient(60deg, #5340e7, #7259c1, #8f7099, #aa8774, #c79e4c, #d8ab36);">
-				Проблема с вашей подпиской =( Мы обнаружили, что у Вас не активна подписка на Яндекс.Плюс.<br>
-				Работа модуля без подписки невозможна.
+			<div class="alert alert-warning text-center" role="alert" style="margin-top: 50px;margin-bottom: 0px;color: white;font-size: 20px;border-radius: 30px;background: linear-gradient(60deg, #5340e7, #7259c1, #8f7099, #aa8774, #c79e4c, #d8ab36);">
+				<#LANG_YAMUSIC_SUB_PROBLEM_OWN#><br>
+				<#LANG_YAMUSIC_SUB_REQUIRED#>
 				<div class="text-center" style="margin-top: 15px">
-					<a href="https://plus.yandex.ru/" target="_blank" style="padding: 20px;color: white;background: #2400a4;font-size: 2rem;border-radius: 100px 20px 20px 100px;text-decoration: none;"><img src="/templates/yamusic/img/plus_cer.png" style="width: 100px;"> Купить подписку Я.Плюс</a>
+					<a href="https://plus.yandex.ru/" target="_blank" style="padding: 20px;color: white;background: #2400a4;font-size: 20px;border-radius: 100px 20px 20px 100px;text-decoration: none;"><img src="/templates/yamusic/img/plus_cer.png" style="width: 100px;"> <#LANG_YAMUSIC_BUY_PLUS#></a>
 				</div>
 			</div>
 		[#endif#]
 		<br>
-		[#if ERRORAUTH!= 1#]<button type="button" class="btn btn-success btn-lg" onclick="$(this).hide();$('#loginForm').show();"><i class="las la-user-tie"></i> Авторизоваться</button>[#endif#]
+		[#if ERRORAUTH!= 1#]<button type="button" class="btn btn-success btn-lg" onclick="$(this).hide();$('#loginForm').show();"><i class="las la-user-tie"></i> <#LANG_YAMUSIC_LOGIN#></button>[#endif#]
 		<div class="row" style="margin-top: 15px;margin-bottom: 35px;[#if ERRORAUTH != 1#]display: none;[#endif#]" id="loginForm">
-			<div class="col-md-4 col-md-offset-4 text-left" style="border: 1px solid gray;border-radius: 10px;">
+			<div class="col-md-4 col-md-offset-4 text-left" style="border: 1px solid var(--mj-color-border, gray);border-radius: 10px;">
 				[#if ERRORAUTH == 1#]
 					<div class="alert alert-danger" role="alert" style="margin-top: 10px;margin-bottom: 0px;">
-						Ошибка авторизации! Введен неверный логин или пароль...
+						<#LANG_YAMUSIC_AUTH_ERROR#>
 					</div>
 				[#endif#]
 			<div id="loadNewUser" style="display:none;text-align: center;padding: 5px;">
 				<img src="/templates/yamusic/img/load.gif">
-				<p>Загружаем информацию о новом аккаунте! Если логин и пароль верны, модуль загрузит ваши плейлисты и музыку из них. <b>Операция долгая</b> - не закрывайте страницу!</p>
+				<p><#LANG_YAMUSIC_LOADING_ACCOUNT#> <b><#LANG_YAMUSIC_LONG_OPERATION#></b> - <#LANG_YAMUSIC_DO_NOT_CLOSE#></p>
 			</div>
 			<form action="?" method="post" enctype="multipart/form-data" id="loadNewUserForm">
-				<label style="margin-top: 15px;">Логин от Яндекс.Музыка</label>
-				<input type="text" class="form-control" style="outline: none;border-radius: 5px;" name="loginYandex" placeholder="Логин, без @yandex.ru" value="">
-				<label style="margin-top: 15px;">Пароль от Яндекс.Музыки</label>
-				<input type="password" class="form-control" style="outline: none;border-radius: 5px;" name="passwordYandex" placeholder="" value="">
-				<center style="margin-top: 20px;margin-bottom: 20px;">
-					<button type="submit" class="btn btn-success" onclick="$('#loadNewUser').show();$('#loadNewUserForm').hide();$('.alert').hide();"><i class="las la-user-tie"></i> Авторизоваться</button>
-				</center>
+				<button type="button" class="btn btn-primary btn-block" style="margin-top: 15px;" onclick="startDeviceAuth();"><i class="las la-key"></i> <#LANG_YAMUSIC_DEVICE_LOGIN#></button>
+				<div id="deviceAuthBox" class="text-center" style="display:none;margin-top: 10px;padding: 10px;border: 1px solid var(--mj-color-border, #ddd);border-radius: 5px;"></div>
+				<div style="display: flex;align-items: center;gap: 10px;margin: 15px 0 10px;color: var(--mj-color-muted, #6a6a6a);">
+					<span style="flex: 1;border-top: 1px solid var(--mj-color-border, #ddd);"></span>
+					<span><#LANG_YAMUSIC_OR#></span>
+					<span style="flex: 1;border-top: 1px solid var(--mj-color-border, #ddd);"></span>
+				</div>
+				<label for="tokenYandex" style="display: block;"><#LANG_YAMUSIC_TOKEN_LABEL#></label>
+				<input type="password" class="form-control" id="tokenYandex" name="tokenYandex" autocomplete="off" value="">
+				<div class="ym-token-help"><i class="las la-question-circle"></i> <a href="https://ym.marshal.dev/token" target="_blank" rel="noopener noreferrer"><#LANG_YAMUSIC_TOKEN_HELP#></a> <span><#LANG_YAMUSIC_TOKEN_HELP_HINT#></span></div>
+				<div class="text-center" style="margin-top: 20px;margin-bottom: 20px;">
+					<button type="submit" class="btn btn-success" onclick="$('#loadNewUser').show();$('#loadNewUserForm').hide();$('.alert').hide();"><i class="las la-user-tie"></i> <#LANG_YAMUSIC_LOGIN#></button>
+				</div>
 				
 				<input type="hidden" name="mode" value="auth">
 			</form>
@@ -71,7 +76,147 @@
 </div>
 [#endif#]
 <div class="row" style="margin-top: 40px;">
-	<div class="col-md-12" style="text-align: center;border-top: 1px solid #e7e7e7;padding-top: 15px;font-size: 1rem;color: gray;">
-		Версия модуля: <i class="las la-code-branch" style="vertical-align: middle;"></i> v.[#VERSION#] | Проект доступен на <a href="https://github.com/SmoKE585/majordomo_yamusic" target="_blank"><i class="lab la-github"></i> GitHub</a> | Автор модуля: Александр SmoKE xD Аболмасов | Библиотека MarshalX <a href="https://github.com/MarshalX/yandex-music-api" target="_blank"><i class="lab la-github"></i> GitHub</a>
+	<div class="col-md-12" style="text-align: center;border-top: 1px solid var(--mj-color-border, #e7e7e7);padding-top: 15px;font-size: 10px;color: var(--mj-color-muted, gray);">
+		<#LANG_YAMUSIC_VERSION#> <i class="las la-code-branch" style="vertical-align: middle;"></i> <span id="ymVersionTap" style="cursor: default;user-select: none;-webkit-user-select: none;">v.[#VERSION#]</span><svg class="ym-santa-hat" id="ymSantaHat" viewBox="0 0 32 28" width="18" height="16" aria-hidden="true" style="display: none;vertical-align: -2px;margin-left: 3px;"><path d="M6 20 C7 11 12 4 20 3 C25 3 28 7 29 12 C26 9 22 9 20 12 C18 15 19 18 20 20 Z" fill="#d62828"/><path d="M20 3 C24 2 27 5 28.5 11" fill="none" stroke="#a31c1c" stroke-width="1.2" opacity=".6"/><rect x="3" y="19" width="20" height="6" rx="3" fill="#f5f5f5" stroke="#d0d6de" stroke-width=".8"/><circle cx="28.5" cy="13" r="3" fill="#f5f5f5" stroke="#d0d6de" stroke-width=".8"/></svg> | <#LANG_YAMUSIC_REWORK#> <a href="https://github.com/artt652/majordomo_yamusic" target="_blank"><i class="lab la-github"></i> artt652</a> | <#LANG_YAMUSIC_BASED_ON#> <a href="https://github.com/SmoKE585/majordomo_yamusic" target="_blank"><i class="lab la-github"></i> GitHub</a> | <#LANG_YAMUSIC_LIBRARY#> <a href="https://github.com/MarshalX/yandex-music-api" target="_blank"><i class="lab la-github"></i> GitHub</a>
 	</div>
 </div>
+<script>
+//New Year holidays (Dec 1 - Jan 14): the hat on the version
+(function() {
+	var hat = document.getElementById('ymSantaHat');
+	var d = new Date();
+	if(hat && (d.getMonth() == 11 || (d.getMonth() == 0 && d.getDate() <= 14))) hat.style.display = '';
+})();
+//Seven quick taps on the version switch experimental features on or off
+(function() {
+	var el = document.getElementById('ymVersionTap');
+	if(!el) return;
+	var need = 7, count = 0, last = 0;
+	var say = function(text) {
+		if(typeof window.ymToast == 'function') window.ymToast(text, 'ok');
+		else el.title = text;
+	};
+	el.addEventListener('click', function() {
+		var now = Date.now();
+		count = (now - last < 1500) ? count + 1 : 1;
+		last = now;
+		var on = document.documentElement.classList.contains('ym-exp');
+		if(count >= need) {
+			count = 0;
+			on = !on;
+			if(typeof window.saveExperimental == 'function') {
+				window.saveExperimental(on);
+			} else {
+				document.documentElement.classList.toggle('ym-exp', on);
+				$.getJSON('/modules/yamusic/ajax.php?action=saveExperimental&value='+(on ? 1 : 0));
+			}
+			say(on ? '<#LANG_YAMUSIC_EXP_ON#>' : '<#LANG_YAMUSIC_EXP_OFF#>');
+			//Burst from the version: snow in winter, confetti otherwise
+			if(on) {
+				var snow = function() {
+					if(typeof window.ymCelebrate == 'function') window.ymCelebrate(el);
+				};
+				if(window.ymCelebrate) {
+					snow();
+				} else {
+					var sc = document.createElement('script');
+					sc.src = '/templates/yamusic/js/yamusic_snow.js?v=[#VERSION#]';
+					sc.onload = snow;
+					document.head.appendChild(sc);
+				}
+			}
+		} else if(count >= 3) {
+			say((on ? '<#LANG_YAMUSIC_EXP_TAPS_OFF#>' : '<#LANG_YAMUSIC_EXP_TAPS_ON#>')+' '+(need - count));
+		}
+	});
+})();
+function deviceAuthError(box, xhr, textStatus, errorThrown) {
+	var text = 'HTTP ' + xhr.status + ' (' + (textStatus || '') + (errorThrown ? ': ' + errorThrown : '') + ')';
+	box.html('<#LANG_YAMUSIC_AJAX_ERROR#> - deviceStart: ' + $('<span>').text(text).html() + '<pre style="text-align: left;white-space: pre-wrap;">' + $('<span>').text((xhr.responseText || '').substr(0, 500)).html() + '</pre>');
+}
+
+function copyDeviceCode(code) {
+	var done = function(ok) {
+		var hint = $('#deviceAuthCopied');
+		hint.text(ok ? '<#LANG_YAMUSIC_CODE_COPIED#>' : '<#LANG_YAMUSIC_COPY_FAILED#>');
+		hint.css('color', ok ? '#5cb85c' : '');
+		clearTimeout(window.deviceAuthHintTimer);
+		window.deviceAuthHintTimer = setTimeout(function() {
+			hint.text('<#LANG_YAMUSIC_TAP_TO_COPY#>').css('color', '');
+		}, 2500);
+	};
+	var fallback = function() {
+		var area = document.createElement('textarea');
+		area.value = code;
+		area.setAttribute('readonly', '');
+		area.style.cssText = 'position: fixed;top: 0;left: 0;opacity: 0;';
+		document.body.appendChild(area);
+		area.select();
+		area.setSelectionRange(0, code.length);
+		var ok = false;
+		try {
+			ok = document.execCommand('copy');
+		} catch (e) {}
+		document.body.removeChild(area);
+		done(ok);
+	};
+	if(navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(code).then(function() { done(true); }, fallback);
+	} else {
+		fallback();
+	}
+}
+
+function startDeviceAuth() {
+	var box = $('#deviceAuthBox');
+	box.show().html('<img src="/templates/yamusic/img/load.gif" style="width: 30px;">');
+	$.ajax({
+		url: '/modules/yamusic/ajax.php?action=deviceStart&_=' + Date.now(),
+		dataType: 'json',
+		cache: false,
+		timeout: 40000
+	}).done(function(r) {
+		var d = r.responce || {};
+		if(!d.user_code) {
+			box.html('<#LANG_YAMUSIC_CODE_FAILED#> ' + $('<span>').text(d.error || r.output || '').html());
+			return;
+		}
+		var url = $('<span>').text(d.verification_url).html();
+		box.html('<#LANG_YAMUSIC_OPEN#> <a href="' + url + '" target="_blank">' + url + '</a> <#LANG_YAMUSIC_ENTER_CODE#>'
+			+ '<div id="deviceAuthCode" title="<#LANG_YAMUSIC_TAP_TO_COPY_SHORT#>" style="font-size: 30px;font-weight: bold;letter-spacing: 4px;margin: 10px 0 0;cursor: pointer;user-select: all;">' + $('<span>').text(d.user_code).html() + ' <i class="las la-copy" style="font-size: 20px;opacity: 0.6;"></i></div>'
+			+ '<div id="deviceAuthCopied" style="min-height: 1.6em;font-size: 12px;color: var(--mj-color-muted, #6a6a6a);"><#LANG_YAMUSIC_TAP_TO_COPY#></div>'
+			+ '<div id="deviceAuthStatus"><#LANG_YAMUSIC_WAITING#></div>');
+		$('#deviceAuthCode').on('click', function() {
+			copyDeviceCode(d.user_code);
+		});
+		setTimeout(function() { pollDeviceAuth(d.interval); }, d.interval * 1000);
+	}).fail(function(xhr, textStatus, errorThrown) {
+		deviceAuthError(box, xhr, textStatus, errorThrown);
+	});
+}
+
+function pollDeviceAuth(interval) {
+	$.ajax({
+		url: '/modules/yamusic/ajax.php?action=devicePoll&_=' + Date.now(),
+		dataType: 'json',
+		cache: false,
+		timeout: 40000
+	}).done(function(r) {
+		var s = r.responce;
+		if(s == 'ok') {
+			$('#deviceAuthStatus').text('<#LANG_YAMUSIC_DONE_LOADING#>');
+			window.location = "/admin.php?md=panel&inst=&action=yamusic";
+		} else if(s == 'pending') {
+			setTimeout(function() { pollDeviceAuth(interval); }, interval * 1000);
+		} else if(s == 'noplus') {
+			$('#deviceAuthStatus').text('<#LANG_YAMUSIC_NO_PLUS#>');
+		} else if(s == 'expired') {
+			$('#deviceAuthStatus').text('<#LANG_YAMUSIC_CODE_EXPIRED#>');
+		} else {
+			$('#deviceAuthStatus').text('<#LANG_YAMUSIC_ERROR#> ' + s);
+		}
+	}).fail(function() {
+		setTimeout(function() { pollDeviceAuth(interval); }, interval * 1000);
+	});
+}
+</script>

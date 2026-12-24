@@ -1,10 +1,13 @@
 <?php
 error_reporting(0); 
+ob_start();
 
 
 chdir (dirname (__FILE__) . '/../../');
 
 include_once ('./config.php');
+include_once(__DIR__.'/reqlog.php');
+ymTrackRequest('json.php');
 include_once ('./lib/loader.php');
 
 
@@ -22,20 +25,17 @@ if($_GET['mode'] == 'track') {
 	$sizecover = $_GET['sizecover'];
 	
 	$class = new yamusic();
-	$array = $class->generateTrack($playlist, $owner, $songID, $count, $shaffle, $next, $prev, $sizecover);
+	$array = $class->generateTrack($playlist, $owner, $songID, $count, $shaffle, $next, $prev, $sizecover, !empty($_GET['nolink']));
+	//No tracks stored yet: they load in the background, the player asks again
+	if(empty($array) && $songID == '' && ($next === '' || $next === null) && ($prev === '' || $prev === null)) {
+		$has = SQLSelectOne("SELECT `ID` FROM `yamusic_music` WHERE `PLAYLISTID` = '".dbSafe($playlist)."' AND `OWNER` = '".dbSafe($owner)."' LIMIT 1");
+		if(empty($has['ID']) && $class->loadPlaylistInBackground($playlist, $owner)) $array = array('loading' => 1);
+	}
+	while(ob_get_level()) ob_end_clean();
+	header('Content-Type: application/json; charset=utf-8');
 	echo json_encode($array);
 }
 
-if($_GET['mode'] == 'track_direct') {
-	$songID = $_GET['songID'];
-	$playlist = $_GET['playlist'];
-	$owner = $_GET['owner'];
-	
-	
-	$class = new yamusic();
-	$array = $class->generateTrackDirect($playlist, $owner, $songID);
-	echo json_encode($array);
-}
 
 
 ?>

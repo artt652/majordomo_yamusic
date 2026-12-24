@@ -1,6 +1,6 @@
 <?php
 
-include 'utils.php';
+include_once __DIR__.'/utils.php';
 
 class RequestYandexAPI {
 
@@ -10,38 +10,21 @@ class RequestYandexAPI {
         'Connection: Keep-Alive'
     );
 
-    private $user;
     private $token;
 
     /**
      * RequestYandexAPI constructor.
      * @param string $token Уникальный ключ для аутентификации
-     * @param string $user Имя пользователя (для логирования)
      */
-    public function __construct($token = "", $user = "") {
+    public function __construct($token = "") {
         if ($token != "") {
             $this->token = $token;
             array_push($this->headers, 'Authorization: OAuth '.$token);
         }
-        if ($user != "") {
-            $this->user = $user;
-        }
     }
 
-    public function updateToken($token) {
-        $this->token = $token;
-        array_push($this->headers, 'Authorization: OAuth '.$token);
-    }
-
-    public function updateUser($user) {
-        $this->user = $user;
-    }
-
-    public function post($url, $data) {
+    public function post($url, $data, $ignoreErrors = false) {
         $msg = $url;
-        if($this->user != "") {
-            $msg .= " User: ".$this->user;
-        }
         Logger::message($msg, "request.php", "POST");
 
         $query = http_build_query($data);
@@ -50,7 +33,9 @@ class RequestYandexAPI {
             array(
                 'method' => 'POST',
                 'header' => $this->headers,
-                'content' => $query
+                'content' => $query,
+                'ignore_errors' => $ignoreErrors,
+                'timeout' => 15
             )
         );
         $context = stream_context_create($opts);
@@ -60,15 +45,13 @@ class RequestYandexAPI {
 
     public function get($url) {
         $msg = $url;
-        if($this->user != "") {
-            $msg .= " User: ".$this->user;
-        }
         Logger::message($msg, "request.php", "GET");
 
         $opts = array('http' =>
             array(
                 'method' => 'GET',
                 'header' => $this->headers,
+                'timeout' => 15
             )
         );
         $context = stream_context_create($opts);
@@ -78,31 +61,9 @@ class RequestYandexAPI {
 
     public function getXml($url) {
         $msg = $url;
-        if($this->user != "") {
-            $msg .= " User: ".$this->user;
-        }
         Logger::message($msg, "request.php", "GET_XML");
 
         return simplexml_load_file($url);
-    }
-
-    /**
-     * Загрузка трека по direct url
-     *
-     * TODO: адекватное название сохраняемого файла
-     *
-     * @param string $url Ссылка на файл
-     * @param string $name Название сохраняемого файла
-     * @return bool|int
-     */
-    public function download($url, $name) {
-        $msg = $url;
-        if($this->user != "") {
-            $msg .= " User: ".$this->user;
-        }
-        Logger::message($msg, "request.php", "DOWNLOAD");
-
-        return file_put_contents(dirname(__FILE__) . '/'.$name.'.mp3', fopen($url, 'r'));
     }
 
 }
