@@ -150,6 +150,17 @@ if($_GET['action'] == 'savePlayerTerminalBtn') {
 	$class->saveConfig();
 	$status = $class->config['PLAYER_TERMINAL_BTN'];
 }
+if($_GET['action'] == 'saveWaveM3uContinue') {
+	$class = new yamusic();
+	$class->getConfig();
+	$class->config['WAVE_M3U_CONTINUE'] = (($_GET['value'] ?? '') == '1') ? '1' : '0';
+	$class->saveConfig();
+	//Wave m3u files already made get the entry (or lose it) now
+	foreach((array)glob($class->cacheDir().'pl_wave*.m3u') as $file) {
+		if($file && preg_match('/pl_(wave\d+)_(\d+)\.m3u$/', $file, $m)) $class->generatePlaylistM3U($m[1], $m[2]);
+	}
+	$status = $class->config['WAVE_M3U_CONTINUE'];
+}
 if($_GET['action'] == 'saveExternalUrl') {
 	$class = new yamusic();
 	$url = $class->normalizeBaseUrl($_GET['url'] ?? '');
@@ -160,6 +171,21 @@ if($_GET['action'] == 'saveExternalUrl') {
 	$status = $url;
 }
 
+if($_GET['action'] == 'saveStreamPort') {
+	$class = new yamusic();
+	$class->getConfig();
+	$port = (int)($_GET['port'] ?? 0);
+	$class->config['STREAM_PORT'] = ($port >= 1024 && $port <= 65535) ? $port : 8099;
+	$class->saveConfig();
+	$status = $class->config['STREAM_PORT'];
+	if(!empty($_GET['playlist'])) $status = $class->playlistPaths($_GET['playlist'], $_GET['owner'] ?? '');
+}
+//Radio streams of terminals: what plays, next track, stop
+if($_GET['action'] == 'streamList' || $_GET['action'] == 'streamCmd') {
+	require_once(__DIR__.'/stream_core.php');
+	if($_GET['action'] == 'streamCmd') YmStream::command($_GET['sid'] ?? '', $_GET['cmd'] ?? '');
+	$status = YmStream::active();
+}
 if($_GET['action'] == 'diag') {
 	$class = new yamusic();
 	if($class->experimentalOn()) {
@@ -195,6 +221,7 @@ if($_GET['action'] == 'devicePoll') {
 
 if($_GET['action'] == 'potokType') {
 	$type = strip_tags($_GET['type']);
+	if(!in_array($type, array('playlist', 'onepage', 'radio_web', 'radio_cycle'), true)) $type = 'playlist';
 	
 	$class = new yamusic();
 	

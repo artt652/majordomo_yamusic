@@ -192,15 +192,44 @@ class yamusic extends module {
 		$paths = array('m3u' => '', 'ext' => '');
 		if($playlistID == '' || $owner == '' || !is_file($this->cacheDir().'pl_'.$playlistID.'_'.$owner.'.m3u')) return $paths;
 		$this->getConfig();
-		if(($this->config['TERMINAL_POTOK_TYPE'] ?? 'playlist') == 'playlist') {
+		$type = (string)($this->config['TERMINAL_POTOK_TYPE'] ?? 'playlist');
+		if($type == 'playlist') {
 			$paths['m3u'] = $this->internalBase().$this->cacheUrl().'pl_'.$playlistID.'_'.$owner.'.m3u';
+		} else if($type == 'radio_web') {
+			//Endless radio stream through the web server
+			$paths['m3u'] = $this->internalBase().'/modules/'.$this->name.'/stream.php?playlist='.$playlistID.'&owner='.$owner;
+		} else if($type == 'radio_cycle') {
+			//Endless radio stream from the module's own cycle, on its own port
+			$host = preg_replace('/:\d+$/', '', $this->serverHost());
+			$paths['m3u'] = 'http://'.$host.':'.$this->streamPort().'/stream?playlist='.$playlistID.'&owner='.$owner;
 		} else {
 			$this->config['PLAY_PAGE_'.$playlistID.'_CURRENT_PLAY'] = 0;
-			$paths['m3u'] = $this->internalBase().'/modules/'.$this->name.'/play.php?playlist='.$playlistID.'&owner='.$owner;
+			//t: a new link starts every terminal from the beginning
+			$paths['m3u'] = $this->internalBase().'/modules/'.$this->name.'/play.php?playlist='.$playlistID.'&owner='.$owner.'&t='.time();
 			$this->saveConfig();
 		}
 		$paths['ext'] = $this->externalBase().'/modules/'.$this->name.'/m3u.php?playlist='.rawurlencode($playlistID).'&owner='.rawurlencode($owner).'&ext=1';
 		return $paths;
+	}
+	
+	function waveM3uContinue() {
+		$this->getConfig();
+		return ($this->config['WAVE_M3U_CONTINUE'] ?? '0') == '1';
+	}
+	
+	// The wave m3u the terminal reached the end of: continue the wave once, then the new list
+	function continueWaveM3U($playlistID, $owner, $songID) {
+		$last = SQLSelectOne("SELECT `ID`, `SONGID` FROM `yamusic_music` WHERE `PLAYLISTID` = '".dbSafe($playlistID)."' AND `OWNER` = '".dbSafe($owner)."' ORDER BY `ID` LIMIT 1");
+		//Only if the list is still the one that ended; otherwise it was continued already
+		if(!empty($last['ID']) && (string)$last['SONGID'] === (string)$songID) {
+			if($this->continueWave($playlistID, $owner, $last['ID'])) $this->generatePlaylistM3U($playlistID, $owner);
+		}
+	}
+	
+	function streamPort() {
+		$this->getConfig();
+		$port = (int)($this->config['STREAM_PORT'] ?? 8099);
+		return ($port >= 1024 && $port <= 65535) ? $port : 8099;
 	}
 	
 	// What plays after the last track: stop, repeat (the same playlist), next (playlist)
@@ -291,8 +320,16 @@ class yamusic extends module {
 			$selectMusic = SQLSelect("SELECT * FROM `yamusic_music` WHERE `PLAYLISTID` = '".$playlist."' AND `OWNER` = '".$owner."' AND `SONGID` = '".$songID."' ".$nextTrack." ".$prevTrack);
 		}
 		
-		//End of the playlist: stop, start it again or go on with the next playlist (module setting)
-		if(empty($selectMusic) && $next !== '' && $songID == '') {
+		//My Wave has no end: when its list is played, the station continues it
+		if(empty($selectMusic) && $next !== '' && $songID == '' && strpos($playlist, 'wave') === 0) {
+			if($this->continueWave($playlist, $owner, $next)) {
+				$selectMusic = SQLSelect("SELECT * FROM `yamusic_music` WHERE `PLAYLISTID` = '".$playlist."' AND `OWNER` = '".$owner."' ORDER BY ".($shaffle == 1 ? 'rand()' : '`ID` DESC')." LIMIT ".$count);
+			}
+		}
+		
+		//End of the playlist: stop, start it again or go on with the next playlist (module setting);
+		//not for My Wave: while it is being continued the player simply asks again
+		if(empty($selectMusic) && $next !== '' && $songID == '' && strpos($playlist, 'wave') !== 0) {
 			$after = $this->afterPlaylistMode();
 			$target = null;
 			if($after == 'repeat') $target = $playlist;
@@ -380,6 +417,65 @@ class yamusic extends module {
 				$this->logError('tracks of '.$playlistID.' did not load: '.$e->getMessage());
 			}
 		}
+	}
+	
+	// Track for a terminal (pl.php, play.php). Its m3u is a snapshot: the list may have changed
+	// since (My Wave continued, playlist refreshed), so a track that is gone from the list is
+	// still played by its Yandex id
+	function trackForPlay($playlistID, $owner, $songID) {
+		$array = $this->generateTrack($playlistID, $owner, $songID);
+		if(!empty($array[0]['LINK'])) return $array;
+		if(!preg_match('/^\d+(:\d+)?$/', (string)$songID)) return $array;
+		$user = SQLSelectOne("SELECT `UID` FROM `yamusic_users` WHERE `UID` = '".dbSafe($owner)."'");
+		if(empty($user['UID'])) return $array;
+		$known = SQLSelectOne("SELECT * FROM `yamusic_music` WHERE `SONGID` = '".dbSafe($songID)."' AND `OWNER` = '".dbSafe($owner)."' LIMIT 1");
+		return array(array(
+			'SONGID' => $songID,
+			'NAMESONG' => $known['NAMESONG'] ?? '',
+			'ARTISTS' => $known['ARTISTS'] ?? '',
+			'LINK' => $this->getDirectLink($songID, $owner),
+		));
+	}
+	
+	// New tracks of My Wave after the last one played; several requests at the end of the list
+	// (the next track, its preload, the name shown in advance) do it once, the others do not wait
+	function continueWave($playlist, $owner, $lastRowId) {
+		if(!is_dir($this->cacheDir())) @mkdir($this->cacheDir(), 0777, true);
+		$lock = @fopen($this->cacheDir().'wave_'.$this->safeId($owner).'.lock', 'c+');
+		if(!$lock) return false;
+		//Another request is continuing it right now: answer at once instead of holding a PHP process
+		if(!flock($lock, LOCK_EX | LOCK_NB)) {
+			fclose($lock);
+			return false;
+		}
+		$done = false;
+		$stamp = (int)stream_get_contents($lock);
+		if($stamp > time() - 60) {
+			//Just continued by another request
+			$done = true;
+		} else {
+			$user = SQLSelectOne("SELECT `TOKEN` FROM `yamusic_users` WHERE `UID` = '".dbSafe($owner)."'");
+			$last = SQLSelectOne("SELECT `SONGID` FROM `yamusic_music` WHERE `ID` = '".(int)$lastRowId."'");
+			if(empty($last['SONGID'])) $last = SQLSelectOne("SELECT `SONGID` FROM `yamusic_music` WHERE `PLAYLISTID` = '".dbSafe($playlist)."' AND `OWNER` = '".dbSafe($owner)."' ORDER BY `ID` LIMIT 1");
+			if(!empty($user['TOKEN'])) {
+				try {
+					$this->loadUserMusic($user['TOKEN'], $owner, $playlist, false, !empty($last['SONGID']) ? explode(':', $last['SONGID'])[0] : null);
+					$has = SQLSelectOne("SELECT `ID` FROM `yamusic_music` WHERE `PLAYLISTID` = '".dbSafe($playlist)."' AND `OWNER` = '".dbSafe($owner)."' LIMIT 1");
+					$done = !empty($has['ID']);
+				} catch(\Throwable $e) {
+					$this->logError('My Wave did not continue: '.$e->getMessage());
+				}
+			}
+			if($done) {
+				ftruncate($lock, 0);
+				rewind($lock);
+				fwrite($lock, (string)time());
+				$this->dataChanged();
+			}
+		}
+		flock($lock, LOCK_UN);
+		fclose($lock);
+		return $done;
 	}
 	
 	// Insert or update a playlist row; returns its previous CREATED, or null when it is new
@@ -622,7 +718,7 @@ class yamusic extends module {
 		SQLExec("INSERT INTO `yamusic_music` (`SONGID`,`PLAYLISTID`,`OWNER`,`NAMESONG`,`ARTISTS`,`COVER`,`DURATION`,`ADDTIME`) VALUES ('".dbSafe($idTrack)."','".dbSafe($playlistID)."','".dbSafe($owner)."','".dbSafe($track->title)."','".dbSafe($track->artists[0]->name ?? '')."','".dbSafe($cover)."','".dbSafe($track->durationMs)."','".time()."');");
 	}
 	
-	function loadUserMusic($userToken, $userUID, $playlistID, $newOwner = false) {
+	function loadUserMusic($userToken, $userUID, $playlistID, $newOwner = false, $waveFrom = null) {
 		//Загрузка МУЗЫКИ юзера из плейлиста
 		require_once(DIR_MODULES.$this->name.'/client.php');
 		$newDOM = new Client($userToken);
@@ -664,15 +760,19 @@ class yamusic extends module {
 				SQLExec("INSERT INTO `yamusic_music` (`SONGID`,`PLAYLISTID`,`OWNER`,`NAMESONG`,`ARTISTS`,`COVER`,`DURATION`,`ADDTIME`) VALUES ('".dbSafe($idTrack)."','".dbSafe($playlistID)."','".dbSafe($dbOwner)."','".dbSafe($value["track"]["title"])."','".dbSafe($value["track"]["artists"][0]["name"])."','".dbSafe($cover)."','".dbSafe($value["track"]["durationMs"])."','".time()."');");
 			}
 		} else if($playlistID == 'wave'.$dbOwner) {
-			//My Wave: a few station batches, each continues after the last track
+			//My Wave: the station gives about 5 tracks per request, each request continues after
+			//the last track; $waveFrom continues an ended list instead of starting over
 			$tracks = array();
-			$queue = null;
-			for($i = 0; $i < 6 && count($tracks) < 40; $i++) {
+			$queue = $waveFrom;
+			$empty = 0;
+			for($i = 0; $i < 15 && count($tracks) < 60 && $empty < 2; $i++) {
 				$batch = $newDOM->rotorStationTracks('user:onyourwave', $queue);
 				$added = 0;
 				foreach(($batch->sequence ?? array()) as $item) {
 					$track = $item->track ?? null;
 					if(empty($track->id) || empty($track->durationMs) || empty($track->coverUri)) continue;
+					//The track the list continues from was already played
+					if($waveFrom !== null && (string)$track->id === (string)$waveFrom) continue;
 					$albumId = $track->albums[0]->id ?? '';
 					$idTrack = $track->id.($albumId !== '' ? ':'.$albumId : '');
 					if(isset($tracks[$idTrack])) continue;
@@ -680,7 +780,7 @@ class yamusic extends module {
 					$queue = $track->id;
 					$added++;
 				}
-				if(!$added) break;
+				$empty = $added ? 0 : $empty + 1;
 			}
 			if($tracks) {
 				SQLExec("DELETE FROM `yamusic_music` WHERE `OWNER` = '".dbSafe($dbOwner)."' AND `PLAYLISTID` = '".dbSafe($playlistID)."'");
@@ -993,7 +1093,8 @@ class yamusic extends module {
 		if(!empty($fpm['log']['max_children'])) $warn[] = 'MAX_CHILDREN_LOG';
 		if($children > 0 && $busy >= $children) $warn[] = 'ALL_BUSY';
 		foreach($active as $r) {
-			if($r['seconds'] > 30) {
+			//A radio stream runs for hours by design
+			if($r['seconds'] > 30 && $r['script'] !== 'stream.php') {
 				$warn[] = 'LONG';
 				break;
 			}
@@ -1002,6 +1103,11 @@ class yamusic extends module {
 			if(PHP_SAPI == 'cgi-fcgi') $warn[] = 'ONE_WORKER';
 		}
 		$out['warnings'] = $warn;
+		require_once(DIR_MODULES.$this->name.'/stream_core.php');
+		$out['streams'] = YmStream::active();
+		//Radio streams through the web server leave almost no PHP processes for pages
+		$web = count(array_filter($out['streams'], function($s) { return ($s['mode'] ?? '') === 'web'; }));
+		if($web > 0 && $children > 0 && $web >= $children - 1) $out['warnings'][] = 'RADIO_BUSY';
 		return $out;
 	}
 	
@@ -1223,7 +1329,7 @@ class yamusic extends module {
 		return ROOTHTML.'cms/cached/'.$this->name.'/';
 	}
 	
-	function buildPlaylistM3U($playlistID, $owner, $base) {
+	function buildPlaylistM3U($playlistID, $owner, $base, $external = false) {
 		$playlistID = $this->safeId($playlistID);
 		$owner = $this->safeId($owner);
 		
@@ -1245,6 +1351,14 @@ class yamusic extends module {
 			$title = str_replace(array("\r", "\n"), ' ', $value['ARTISTS'].' - '.$value['NAMESONG']);
 			$string .= '#EXTINF:0, '.$title."\n";
 			$string .= $base.'/modules/yamusic/pl.php?playlistID='.$playlistID.'&owner='.$owner.'&songID='.rawurlencode($value['SONGID'])."\n";
+		}
+		
+		//My Wave without an end on terminals: the last entry is the next part of the wave (setting)
+		if($selectMusic && strpos($playlistID, 'wave') === 0 && $this->waveM3uContinue()) {
+			$last = end($selectMusic);
+			$ext = $external ? '&ext=1' : '';
+			$string .= '#EXTINF:-1, '.yamusicT('WAVE')."\n";
+			$string .= $base.'/modules/yamusic/m3u.php?playlist='.$playlistID.'&owner='.$owner.'&continue='.rawurlencode($last['SONGID']).$ext."\n";
 		}
 		
 		return $string;
@@ -1731,6 +1845,8 @@ class yamusic extends module {
 			$out['INTERNAL_BASE'] = $this->internalBase();
 			$out['LOADING_BACKGROUND'] = $this->isTaskRunning() ? 1 : 0;
 			$out['ASSET_V'] = $this->assetVersion();
+			$out['STREAM_PORT'] = $this->streamPort();
+			$out['WAVE_M3U_CONTINUE'] = $this->waveM3uContinue() ? 1 : 0;
 			$out['DATA_VERSION'] = $this->dataVersion();
 			$out['BACKGROUND_FAILED'] = (time() - (int)($this->config['BACKGROUND_FAILED'] ?? 0) < 86400) ? 1 : 0;
 			if($out['LOADING_BACKGROUND']) $out['TOTAL_PLAYLIST_NEEDLOAD'] = 0;

@@ -407,7 +407,7 @@
 				if(!rows.length) return '<div><#LANG_YAMUSIC_DIAG_NONE#></div>';
 				return '<table><tr>'+head.map(function(h) { return '<th>'+h+'</th>'; }).join('')+'</tr>'+rows.map(function(r) { return '<tr>'+r.map(function(c) { return '<td>'+c+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>';
 			};
-			var warnText = {STREAM: '<#LANG_YAMUSIC_DIAG_W_STREAM#>', ALL_BUSY: '<#LANG_YAMUSIC_DIAG_W_ALL_BUSY#>', LONG: '<#LANG_YAMUSIC_DIAG_W_LONG#>', ONE_WORKER: '<#LANG_YAMUSIC_DIAG_W_ONE#>', MAX_CHILDREN: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN#>', QUEUE: '<#LANG_YAMUSIC_DIAG_W_QUEUE#>', MAX_CHILDREN_LOG: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN_LOG#>'};
+			var warnText = {STREAM: '<#LANG_YAMUSIC_DIAG_W_STREAM#>', ALL_BUSY: '<#LANG_YAMUSIC_DIAG_W_ALL_BUSY#>', LONG: '<#LANG_YAMUSIC_DIAG_W_LONG#>', ONE_WORKER: '<#LANG_YAMUSIC_DIAG_W_ONE#>', MAX_CHILDREN: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN#>', QUEUE: '<#LANG_YAMUSIC_DIAG_W_QUEUE#>', MAX_CHILDREN_LOG: '<#LANG_YAMUSIC_DIAG_W_MAX_CHILDREN_LOG#>', RADIO_BUSY: '<#LANG_YAMUSIC_DIAG_W_RADIO_BUSY#>'};
 			var kv = function(obj) { return table(['', ''], Object.keys(obj || {}).map(function(k) { return [esc(k), esc(obj[k] === '' ? '—' : obj[k])]; })); };
 			var render = function(d) {
 				var h = '';
@@ -425,6 +425,9 @@
 				}));
 				h += '<h5><#LANG_YAMUSIC_DIAG_ACTIVE#></h5>'+table(['<#LANG_YAMUSIC_DIAG_REQUEST#>', '<#LANG_YAMUSIC_DIAG_SECONDS#>', 'IP', 'pid'], (d.active || []).map(function(r) {
 					return ['<span title="'+esc(r.query)+'">'+esc(r.script+(r.action ? ' '+r.action : ''))+'</span>', r.seconds > 30 ? '<span class="ym-diag-busy">'+r.seconds+'</span>' : r.seconds, esc(r.ip), esc(r.pid)];
+				}));
+				if((d.streams || []).length) h += '<h5><#LANG_YAMUSIC_STREAMS#></h5>'+table(['IP', '<#LANG_YAMUSIC_DIAG_REQUEST#>', '<#LANG_YAMUSIC_DIAG_AGE#>'], d.streams.map(function(s) {
+					return [esc(s.ip)+'<br><span style="opacity:.6">'+esc(s.mode)+' · pid '+esc(s.pid)+'</span>', esc(s.artist)+' — '+esc(s.title), age(Math.round(d.time - s.since))];
 				}));
 				h += '<h5><#LANG_YAMUSIC_DIAG_RECENT#></h5>'+table(['<#LANG_YAMUSIC_DIAG_REQUEST#>', '<#LANG_YAMUSIC_DIAG_COUNT#>', '<#LANG_YAMUSIC_DIAG_AVG#>', '<#LANG_YAMUSIC_DIAG_MAX#>', '&gt;10 s', '<#LANG_YAMUSIC_DIAG_ERRORS#>'], (d.recent || []).map(function(r) {
 					return [esc(r.name), r.count, r.avg, r.max > 10000 ? '<span class="ym-diag-busy">'+r.max+'</span>' : r.max, r.slow, r.errors];
@@ -481,6 +484,12 @@
 			$('[data-target="#ymDiagModal"]').on('click', function() { setTimeout(load, 400); });
 		});
 		
+		function saveWaveM3uContinue(on) {
+			$.getJSON('/modules/yamusic/ajax.php?action=saveWaveM3uContinue&value=' + (on ? 1 : 0)).fail(function() {
+				ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+			});
+		}
+		
 		function savePlayerTerminalBtn(on) {
 			$('#ymTermPick').toggle(!!on);
 			$.getJSON({
@@ -536,7 +545,51 @@
 			if(!ready) $('.noneTerminalDiv').hide();
 		}
 		
+		//Radio modes: their hint, the port of the cycle, the streams playing now
+		function ymStreamUi(value) {
+			$('.ym-stream-hint').each(function() { $(this).toggle($(this).data('for') == value); });
+			$('.ym-stream-port').toggle(value == 'radio_cycle');
+			$('.ym-stream-m3u').toggle(value == 'playlist');
+			$('.ym-streams').toggle(value == 'radio_web' || value == 'radio_cycle');
+			if(value == 'radio_web' || value == 'radio_cycle') ymStreamList();
+		}
+		
+		function ymStreamRender(list) {
+			var esc = function(v) { return String(v || '').replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+			$('#ymStreamList').html(!list || !list.length ? '—' : list.map(function(s) {
+				return '<div style="margin-top:4px;">'+esc(s.ip)+' · '+esc(s.artist)+' — '+esc(s.title)
+					+' <button type="button" class="btn btn-default btn-xs" onclick="ymStreamCmd(\''+esc(s.sid)+'\', \'next\');" title="<#LANG_YAMUSIC_NEXT#>"><i class="las la-forward"></i></button>'
+					+' <button type="button" class="btn btn-default btn-xs" onclick="ymStreamCmd(\''+esc(s.sid)+'\', \'stop\');" title="<#LANG_YAMUSIC_STREAM_STOP#>"><i class="las la-stop"></i></button></div>';
+			}).join(''));
+		}
+		
+		function ymStreamList() {
+			$.getJSON('/modules/yamusic/ajax.php?action=streamList&_=' + Date.now()).done(function(r) { ymStreamRender(r.responce); });
+		}
+		
+		function ymStreamCmd(sid, cmd) {
+			$.getJSON('/modules/yamusic/ajax.php?action=streamCmd&sid=' + encodeURIComponent(sid) + '&cmd=' + cmd).done(function(r) {
+				ymStreamRender(r.responce);
+				setTimeout(ymStreamList, 3000);
+			});
+		}
+		
+		function saveStreamPort(port) {
+			$.getJSON('/modules/yamusic/ajax.php?action=saveStreamPort&port=' + encodeURIComponent(port) + '&playlist=' + encodeURIComponent('[#PLAYLIST_CURRENT#]') + '&owner=' + encodeURIComponent('[#ACCOUNT_UID#]')).done(function(r) {
+				if(r.responce && typeof r.responce == 'object') ymSetPlaylistPaths(r.responce);
+			}).fail(function() {
+				ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+			});
+		}
+		
+		$(function() {
+			ymStreamUi($('#streamType').val());
+			//The list is refreshed while the terminal settings are open
+			setInterval(function() { if($('#ymStreamList').is(':visible')) ymStreamList(); }, 5000);
+		});
+		
 		function potokType(value) {
+			ymStreamUi(value);
 			$.getJSON({
 				url: '/modules/yamusic/ajax.php?action=potokType&type='+value+'&playlist='+encodeURIComponent('[#PLAYLIST_CURRENT#]')+'&owner='+encodeURIComponent('[#ACCOUNT_UID#]'),
 				success: function(responce) {
@@ -1334,7 +1387,34 @@
 						<select class="form-control" id="streamType" onChange="potokType($(this).val());">
 							<option value="playlist" [#if TERMINAL_POTOK_TYPE == 'playlist'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_M3U#></option>
 							<option value="onepage" [#if TERMINAL_POTOK_TYPE == 'onepage'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_SINGLE#></option>
+							<option value="radio_web" [#if TERMINAL_POTOK_TYPE == 'radio_web'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_RADIO_WEB#></option>
+							<option value="radio_cycle" [#if TERMINAL_POTOK_TYPE == 'radio_cycle'#]selected readonly[#endif#]><#LANG_YAMUSIC_STREAM_RADIO_CYCLE#></option>
 						</select>
+						<div class="ym-stream-hint" data-for="radio_web" style="font-size: 12px;opacity: .75;margin-top: 4px;display: none;"><#LANG_YAMUSIC_STREAM_HINT_WEB#></div>
+						<div class="ym-stream-hint" data-for="radio_cycle" style="font-size: 12px;opacity: .75;margin-top: 4px;display: none;"><#LANG_YAMUSIC_STREAM_HINT_CYCLE#></div>
+					</div>
+				</div>
+				<div class="row ym-stream-m3u" style="margin-bottom: 15px;display: none;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_WAVE_M3U_CONTINUE#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<label style="font-weight: normal;cursor: pointer;"><input type="checkbox" id="ymWaveM3uContinue" [#if WAVE_M3U_CONTINUE == 1#]checked[#endif#] onchange="saveWaveM3uContinue(this.checked);"> <#LANG_YAMUSIC_ENABLED#></label>
+						<div style="font-size: 12px;opacity: .75;margin-top: 4px;"><#LANG_YAMUSIC_WAVE_M3U_CONTINUE_HINT#></div>
+					</div>
+				</div>
+				<div class="row ym-stream-port" style="margin-bottom: 15px;display: none;">
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<#LANG_YAMUSIC_STREAM_PORT#>
+					</div>
+					<div class="col-xl-6 col-lg-6 col-md-6 col-sm-12 col-12" style="">
+						<input type="number" min="1024" max="65535" id="ymStreamPort" class="form-control" value="[#STREAM_PORT#]" style="text-align: center;" onchange="saveStreamPort(this.value);">
+					</div>
+				</div>
+				<div class="row ym-streams" style="margin-bottom: 15px;display: none;">
+					<div class="col-12 col-xs-12">
+						<b><#LANG_YAMUSIC_STREAMS#></b>
+						<div id="ymStreamList" style="font-size: 13px;"></div>
 					</div>
 				</div>
 				<div class="row" style="margin-bottom: 15px;">

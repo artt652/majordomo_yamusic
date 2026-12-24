@@ -28,7 +28,7 @@ if(!empty($_GET['download']) && !$class->experimentalOn()) {
 	die();
 }
 
-$array = $class->generateTrack($playlistID, $owner, $songID);
+$array = $class->trackForPlay($playlistID, $owner, $songID);
 
 $client = $_SERVER['REMOTE_ADDR'] ?? '';
 
