@@ -208,6 +208,8 @@
 	/* Track name and artist always stay on one line; the ticker slides them when they do not fit */
 	#songName, #artistsName {display: inline-block;max-width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: bottom;box-sizing: border-box;}
 	#songName .ym-tk, #artistsName .ym-tk {text-overflow: clip;}
+	/* Beside the floating cover and tool icons: a long name narrows to the space left instead of dropping under the icons */
+	.ym-titles {display: flow-root;overflow: hidden;min-width: 0;}
 </style>
 <script>window.ymLang = {"PREV": "<#LANG_YAMUSIC_PREV#>", "PLAY_PAUSE": "<#LANG_YAMUSIC_PLAY_PAUSE#>", "NEXT": "<#LANG_YAMUSIC_NEXT#>", "PIP": "<#LANG_YAMUSIC_PIP#>", "COLLAPSE": "<#LANG_YAMUSIC_COLLAPSE#>", "EXPAND": "<#LANG_YAMUSIC_EXPAND#>", "UNDOCK": "<#LANG_YAMUSIC_UNDOCK#>", "DOCKED": "<#LANG_YAMUSIC_DOCKED#>", "START_TRACK_FIRST": "<#LANG_YAMUSIC_START_TRACK_FIRST#>", "TERMINAL": "<#LANG_YAMUSIC_TERMINAL#>", "ERROR_SHORT": "<#LANG_YAMUSIC_ERROR_SHORT#>", "CMD_REJECTED": "<#LANG_YAMUSIC_CMD_REJECTED#>", "SENT_TERMINAL": "<#LANG_YAMUSIC_SENT_TERMINAL#>", "SEND_TERMINAL_ERROR": "<#LANG_YAMUSIC_SEND_TERMINAL_ERROR#>", "NO_ANSWER": "<#LANG_YAMUSIC_NO_ANSWER#>"};</script>
 <script src="/templates/yamusic/js/yamusic_pip.js?v=[#ASSET_V#]"></script>
@@ -1309,7 +1311,7 @@
 		<div style="float: left;">
 			<img id="coverSong" src="/templates/yamusic/img/yamusic_logo_full.png" style="width: 50px;border: 1px solid white;">
 		</div>
-		<div style="margin-left: 60px;padding-top: 4px;font-weight: 100;">
+		<div class="ym-titles" style="margin-left: 60px;padding-top: 4px;font-weight: 100;">
 			<span id="songName" style="font-weight: bold;background: var(--mj-color-bg, #fff);color: var(--mj-color-fg, #333);border-radius: 5px 5px 5px 0px;padding: 2px 5px 2px 5px;"></span><br>
 			<span id="artistsName" style="background: var(--mj-color-bg, #fff);color: var(--mj-color-fg, #333);padding: 2px 5px 2px 5px;border-radius: 0px 0px 5px 5px;"></span>
 		</div>
