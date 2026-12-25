@@ -90,49 +90,37 @@
 
 		if (active) {
 			// Any other scene player while docked controls the floating one and shows its state
+			window.ymMirroring = true;
+			var hostDock = function () {
+				try {
+					return (top.ymHomeDock && top.ymHomeDock.active) ? top.ymHomeDock : top.ymDock;
+				} catch (e) {
+					return null;
+				}
+			};
 			if (btn) {
 				btn.style.display = '';
 				btn.style.color = 'orange';
-				btn.style.cursor = 'default';
 				btn.title = T('DOCKED');
-				btn.onclick = null;
+				//The floating player closed into this page: the button brings it back
+				btn.onclick = function () {
+					var d = hostDock();
+					if (d && d.hidden && d.show) d.show();
+				};
 			}
+			var blurStyle = function (src) {
+				return 'position: absolute;background-image: url(' + src + ');filter: blur(15px);background-size: cover;background-position: center center;z-index: 9;background-repeat: no-repeat;height: 120%;width:120%;';
+			};
 			var mirror = function () {
-				var player = remote();
-				if (!player || !player.$) return;
-				var a = player.document.getElementById('musicPlayer');
-				var loaded = !!a.getAttribute('src');
-				//Text only: copying the markup would restart the sliding title every poll
-				window.ymSetTicker(document.getElementById('songName'), player.$('#songName').text());
-				window.ymSetTicker(document.getElementById('artistsName'), player.$('#artistsName').text());
-				var cover = player.document.getElementById('coverSong');
-				if (cover) $('#coverSong').attr('src', cover.getAttribute('src'));
-				var blur = document.getElementById('backgroundCoverBlur');
-				if (blur) {
-					var coverSrc = cover ? cover.getAttribute('src') : '';
-					var blurStyle = (coverSrc ? 'position: absolute;background-image: url(' + coverSrc + ');filter: blur(15px);background-size: cover;background-position: center center;z-index: 9;background-repeat: no-repeat;height: 120%;width:120%;' : '');
-					if (loaded && blurStyle) {
-						if (blur.getAttribute('style') !== blurStyle) blur.setAttribute('style', blurStyle);
-					} else {
-						blur.style.display = 'none';
-					}
-				}
-				$('#startPlayMusic').toggle(!loaded || a.paused);
-				$('#pausePlayMusic').toggle(loaded && !a.paused);
-				$('#nextTrack, #volumeBotton').toggle(loaded);
-				$('#prevTrack').toggle(loaded && $('#shaffleMusic').text() != 1);
-				var part = (loaded && a.duration && isFinite(a.duration)) ? a.currentTime / a.duration : 0;
-				$('#buttonControl').css({'background-image': 'linear-gradient(var(--ym-progress), var(--ym-progress))', 'background-size': (part * 100) + '% 100%', 'background-repeat': 'no-repeat'});
+				window.ymMirrorPanel(remote(), blurStyle, false);
+				var d = hostDock();
+				if (btn) btn.style.cursor = (d && d.hidden) ? 'pointer' : 'default';
 			};
 			mirror();
 			setInterval(mirror, 700);
+			window.ymMirrorExtras(remote);
 			window.seekMusicAt = function (event) {
-				var player = remote();
-				if (!player) return;
-				var a = player.document.getElementById('musicPlayer');
-				if (!a.getAttribute('src') || !a.duration || !isFinite(a.duration)) return;
-				var rect = document.getElementById('buttonControl').getBoundingClientRect();
-				a.currentTime = a.duration * Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+				window.ymMirrorSeek(remote(), event);
 				mirror();
 			};
 			commands.forEach(function (name) {
@@ -183,6 +171,8 @@
 		frame.src = (url && !inner) ? url : originalUrl;
 		frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:2147483000;background:' + (dark ? '#222222' : '#ffffff') + ';';
 		frame.onload = function () {
+			//Closed into the page, and the page now opened has no player of its own: float again
+			if (dock.hidden && !window.ymFrameHasMirror(frame.contentWindow)) dock.show();
 			try {
 				//Navigation of an inner frame: open the top page, then take that frame to its page
 				if (inner) {
@@ -431,7 +421,24 @@
 		grip.addEventListener('pointerup', endResize);
 		grip.addEventListener('pointercancel', endResize);
 
+		// Closing while a page in the frame shows the player itself: the floating one only hides
+		// and keeps playing, so the music does not stop and the page is not loaded again
+		dock.hide = function () {
+			dock.hidden = true;
+			if (dock.pipWindow) dock.pipWindow.close();
+			panel.style.display = 'none';
+		};
+		dock.show = function () {
+			dock.hidden = false;
+			panel.style.display = '';
+			restorePos();
+		};
+
 		var close = function () {
+			if (window.ymFrameHasMirror(frame.contentWindow)) {
+				dock.hide();
+				return;
+			}
 			var url = '';
 			try {
 				url = frame.contentWindow.location.href;
@@ -480,7 +487,7 @@
 			if (act === 'pip' && dock.player && !dock.pipWindow) {
 				var onClose = function () {
 					dock.pipWindow = null;
-					panel.style.display = '';
+					if (!dock.hidden) panel.style.display = '';
 				};
 				onClose.opened = function (pip) {
 					dock.pipWindow = pip;

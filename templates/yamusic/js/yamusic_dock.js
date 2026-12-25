@@ -26,6 +26,36 @@
 				};
 			};
 			['startPlayMusic', 'pausePlayMusic', 'nextPlayMusic', 'prevPlayMusic'].forEach(forward);
+
+			//The floating player closed into this page: its own panel shows and drives the docked player
+			window.ymMirroring = true;
+			var root = document.documentElement;
+			var blurStyle = function (src) {
+				return 'position: fixed;background-image: url(' + src + ');filter: blur(15px);background-size: cover;background-position: center center;z-index: 99;background-repeat: no-repeat;height: 180px;width: 300px;padding: 15px;border-radius: 20px 20px 0px 0px;bottom: 0;right: 0;margin-right: 15px;';
+			};
+			var mirror = function () {
+				var d = null;
+				try {
+					d = parentDock.ymDock;
+				} catch (e) {}
+				var shown = !!(d && d.active && d.hidden);
+				if (shown !== root.classList.contains('ym-dock-ui')) root.classList.toggle('ym-dock-ui', shown);
+				if (shown) window.ymMirrorPanel(parentDock, blurStyle, true);
+			};
+			mirror();
+			setInterval(mirror, 700);
+			window.ymMirrorExtras(function () { return parentDock; });
+			window.seekMusicAt = function (event) {
+				window.ymMirrorSeek(parentDock, event);
+				mirror();
+			};
+			window.ymDock = {
+				toggle: function () {
+					try {
+						if (parentDock.ymDock.hidden) parentDock.ymDock.show();
+					} catch (e) {}
+				}
+			};
 		});
 		return;
 	}
@@ -78,6 +108,7 @@
 			frame.id = 'ymDockFrame';
 			frame.src = url || location.href;
 			frame.onload = function () {
+				if (dock.hidden && !window.ymFrameHasMirror(frame.contentWindow)) dock.show();
 				try {
 					var w = frame.contentWindow;
 					document.title = w.document.title;
@@ -95,12 +126,32 @@
 			window.addEventListener('resize', dock.onResize);
 		},
 
+		// Closing while a page in the frame shows the player itself: the floating one only hides
+		// and keeps playing, so the music does not stop and the page is not loaded again
+		hide: function () {
+			dock.hidden = true;
+			if (dock.pipWindow) dock.pipWindow.close();
+			document.documentElement.classList.add('ym-dock-hidden');
+		},
+
+		show: function () {
+			dock.hidden = false;
+			document.documentElement.classList.remove('ym-dock-hidden');
+			dock.restorePos(dock.panel());
+		},
+
 		disable: function () {
 			if (!dock.active) return;
 			var url = '';
 			try {
 				url = dock.frame.contentWindow.location.href;
 			} catch (e) {}
+			if (url && url !== originalUrl && window.ymFrameHasMirror(dock.frame.contentWindow)) {
+				dock.hide();
+				return;
+			}
+			dock.hidden = false;
+			document.documentElement.classList.remove('ym-dock-hidden');
 			if (dock.pipWindow) dock.pipWindow.close();
 			window.removeEventListener('resize', dock.onResize);
 			dock.frame.parentNode.removeChild(dock.frame);

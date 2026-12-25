@@ -438,6 +438,84 @@ window.ymSafePlay = function (audio) {
 	return p;
 };
 
+/* A player panel that shows and drives the docked player of another window instead of its own audio */
+window.ymMirrorPanel = function (player, blurStyle, showPanel) {
+	if (!player || !player.$) return;
+	var a = player.document.getElementById('musicPlayer');
+	if (!a) return;
+	var loaded = !!a.getAttribute('src');
+	//Text only: copying the markup would restart the sliding title every poll
+	window.ymSetTicker(document.getElementById('songName'), player.$('#songName').text());
+	window.ymSetTicker(document.getElementById('artistsName'), player.$('#artistsName').text());
+	var cover = player.document.getElementById('coverSong');
+	var coverSrc = cover ? cover.getAttribute('src') : '';
+	if (cover && $('#coverSong').attr('src') !== coverSrc) $('#coverSong').attr('src', coverSrc);
+	var blur = document.getElementById('backgroundCoverBlur');
+	if (blur) {
+		var style = coverSrc ? blurStyle(coverSrc) : '';
+		if (loaded && style) {
+			if (blur.getAttribute('style') !== style) blur.setAttribute('style', style);
+		} else {
+			blur.style.display = 'none';
+		}
+	}
+	if (showPanel) $('#hideWhenNoneMusic').toggle(loaded);
+	$('#startPlayMusic').toggle(!loaded || a.paused);
+	$('#pausePlayMusic').toggle(loaded && !a.paused);
+	$('#startPlayMusicLoad').hide();
+	$('#nextTrack, #volumeBotton').toggle(loaded);
+	$('#prevTrack').toggle(loaded && player.$('#shaffleMusic').text() != 1);
+	var part = (loaded && a.duration && isFinite(a.duration)) ? a.currentTime / a.duration : 0;
+	$('#buttonControl').css({'background-image': 'linear-gradient(var(--ym-progress), var(--ym-progress))', 'background-size': (part * 100) + '% 100%', 'background-repeat': 'no-repeat'});
+};
+
+// Seek on such a panel moves the docked player
+window.ymMirrorSeek = function (player, event) {
+	if (!player) return;
+	var a = player.document.getElementById('musicPlayer');
+	if (!a || !a.getAttribute('src') || !a.duration || !isFinite(a.duration)) return;
+	var rect = document.getElementById('buttonControl').getBoundingClientRect();
+	a.currentTime = a.duration * Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+};
+
+// Volume and shuffle set on such a panel go to the docked player too
+window.ymMirrorExtras = function (remote) {
+	if (typeof window.rangeVolumeSet === 'function') {
+		var volume = window.rangeVolumeSet;
+		window.rangeVolumeSet = function (chanel) {
+			var r = volume.apply(this, arguments);
+			var player = remote();
+			var local = document.getElementById('musicPlayer');
+			var a = player && player.document.getElementById('musicPlayer');
+			if (a && local && chanel !== 'TERMINALVOL') a.volume = local.volume;
+			return r;
+		};
+	}
+	if (typeof window.shaffleMusicTrack === 'function') {
+		var shuffle = window.shaffleMusicTrack;
+		window.shaffleMusicTrack = function () {
+			var r = shuffle.apply(this, arguments);
+			var player = remote();
+			if (player && player.$) {
+				var on = $('#shaffleMusic').text();
+				if (player.$('#shaffleMusic').text() !== on && typeof player.shaffleMusicTrack === 'function') player.shaffleMusicTrack();
+			}
+			return r;
+		};
+	}
+};
+
+// Does a page in the dock frame (or a frame inside it) show the docked player with its own panel
+window.ymFrameHasMirror = function (win) {
+	try {
+		if (win.ymMirroring) return true;
+		for (var i = 0; i < win.frames.length; i++) {
+			if (window.ymFrameHasMirror(win.frames[i])) return true;
+		}
+	} catch (e) {}
+	return false;
+};
+
 /* Hand the playing track over between players: same page directly, another page through sessionStorage */
 window.ymResume = {
 	key: 'yamusicResume',

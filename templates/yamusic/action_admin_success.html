@@ -80,8 +80,9 @@
 .ym-docked #backgroundCoverBlur,
 .ym-docked #ymDockBtn,
 .ym-pip-open #hideWhenNoneMusic,
-.ym-in-dock #hideWhenNoneMusic,
-.ym-in-dock #backgroundCoverBlur {
+.ym-dock-hidden #hideWhenNoneMusic,
+.ym-in-dock:not(.ym-dock-ui) #hideWhenNoneMusic,
+.ym-in-dock:not(.ym-dock-ui) #backgroundCoverBlur {
 	display: none !important;
 }
 .ym-docked .modal-backdrop {
