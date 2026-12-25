@@ -7,7 +7,9 @@ class RequestYandexAPI {
     private $headers = array(
         'X-Yandex-Music-Client: WindowsPhone/3.17',
         'User-Agent: Windows 10',
-        'Connection: Keep-Alive'
+        //PHP reads the answer until the server closes the connection: with keep-alive
+        //every request would wait for the timeout
+        'Connection: close'
     );
 
     private $token;
@@ -63,7 +65,14 @@ class RequestYandexAPI {
         $msg = $url;
         Logger::message($msg, "request.php", "GET_XML");
 
-        return simplexml_load_file($url);
+        //As before without the token, but with a timeout (simplexml_load_file waits default_socket_timeout)
+        $context = stream_context_create(array('http' => array(
+            'method' => 'GET',
+            'header' => array('User-Agent: Windows 10', 'Connection: close'),
+            'timeout' => 15
+        )));
+        $xml = @file_get_contents($url, false, $context);
+        return ($xml === false || $xml === '') ? false : @simplexml_load_string($xml);
     }
 
 }
