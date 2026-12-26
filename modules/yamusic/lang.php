@@ -24,7 +24,7 @@ if(!function_exists('yamusicLoadLang')) {
 
 	// Strings used by the shared player scripts (window.ymLang)
 	function yamusicJsLang() {
-		$keys = array('PREV', 'PLAY_PAUSE', 'NEXT', 'PIP', 'COLLAPSE', 'EXPAND', 'UNDOCK', 'DOCKED', 'START_TRACK_FIRST', 'TERMINAL', 'ERROR_SHORT', 'CMD_REJECTED', 'SENT_TERMINAL', 'SEND_TERMINAL_ERROR', 'NO_ANSWER');
+		$keys = array('PREV', 'PLAY_PAUSE', 'NEXT', 'PIP', 'COLLAPSE', 'EXPAND', 'UNDOCK', 'DOCKED', 'DOCK_HOME', 'START_TRACK_FIRST', 'TERMINAL', 'ERROR_SHORT', 'CMD_REJECTED', 'SENT_TERMINAL', 'SEND_TERMINAL_ERROR', 'NO_ANSWER');
 		$out = array();
 		foreach($keys as $key) $out[$key] = yamusicT($key);
 		return json_encode($out, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);

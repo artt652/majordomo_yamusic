@@ -1,4 +1,6 @@
-/* Yandex.Music scene player docking: keeps one floating player on top while home pages are browsed in a frame */
+/* Yandex.Music scene player docking. The sound plays in one player window of the top page, made at the first
+   "play" and kept hidden; scene players only show and drive it. Docking just shows that window, so the music
+   never moves between players; pages opened while it plays go to a frame over the top page. */
 (function () {
 	var T = function (k) { return (window.ymLang && window.ymLang[k]) || k; };
 	var top = null;
@@ -27,10 +29,28 @@
 			return false;
 		}
 	};
+	// The hidden player window has started: scene players turn into its remote controls
+	var hostReady = function () {
+		try {
+			if (top.ymDock && top.ymDock.active) return true;
+			return !!(top.ymHomeDock && top.ymHomeDock.active && top.ymHomeDock.ready);
+		} catch (e) {
+			return false;
+		}
+	};
+	var hostPlaying = function () {
+		var player = remote();
+		try {
+			var a = player && player.document.getElementById('musicPlayer');
+			return !!(a && a.getAttribute('src') && !a.paused);
+		} catch (e) {
+			return false;
+		}
+	};
 
 	document.addEventListener('DOMContentLoaded', function () {
 		var btn = document.getElementById('ymDockBtn');
-		var active = top ? docked() : false;
+		var active = top ? hostReady() : false;
 
 		if (!top || isDocked || active) {
 			if (btn) btn.style.display = 'none';
@@ -38,10 +58,32 @@
 		if (!top) return;
 
 		if (isDocked) {
+			//A reload brings the window back shown or hidden, as it was
+			var leave = {};
+			Object.defineProperty(leave, 'docked', {enumerable: true, get: function () {
+				return !!(top.ymHomeDock && !top.ymHomeDock.hidden);
+			}});
+			Object.defineProperty(leave, 'hosted', {enumerable: true, value: true});
 			window.ymResume.watchLeave(function () {
 				return !(top.ymHomeDock && top.ymHomeDock.active);
-			}, {docked: true});
-			// Floating instance: continue the track the original player was on
+			}, leave);
+			//The first sound marks the window ready: scene players switch to it
+			document.addEventListener('playing', function () {
+				if (top.ymHomeDock && top.ymHomeDock.onPlaying) top.ymHomeDock.onPlaying();
+			}, true);
+			var start = null;
+			try {
+				start = JSON.parse(params.get('start') || 'null');
+			} catch (e) {}
+			if (start) {
+				// Started by "play" on a scene player
+				$('#playlistMusic').text(start.playlist);
+				$('#ownerMusic').text(start.owner);
+				$('#playSongCommand').text(start.command || '');
+				startPlayMusic();
+				return;
+			}
+			// Continue the track the original player was on
 			var resume = null;
 			try {
 				resume = JSON.parse(params.get('resume') || 'null');
@@ -61,6 +103,8 @@
 							if (win !== top) return false;
 							var d = (top.ymHomeDock && top.ymHomeDock.active) ? top.ymHomeDock : top.ymDock;
 							if (!d || !d.go) return false;
+							//Nothing plays and no frame is open: an ordinary navigation
+							if (d === top.ymHomeDock && !d.frame && !hostPlaying()) return false;
 							d.go(url);
 							return true;
 						}
@@ -79,16 +123,60 @@
 			var mySlot = window.ymResume.slot();
 			var handed = window.ymResume.take(function (state) {
 				if (state.reason !== 'reload') return true;
-				return window.ymResume.fitsReload(state) && (state.docked || state.slot === mySlot);
+				return window.ymResume.fitsReload(state) && (state.docked || state.hosted || state.slot === mySlot);
 			});
 			if (handed && handed.reason === 'reload' && handed.docked) {
 				window.ymHomeDockStart(handed);
 			} else if (handed) {
-				window.ymResume.apply(handed);
+				//Handed back or reloaded: it goes on in the hidden window of this page
+				window.ymHomeDockStart(handed, null, null, {hidden: true});
+			}
+
+			// The first "play" here: the sound goes to the hidden player window of the top page
+			var ownStart = window.startPlayMusic;
+			if (typeof ownStart === 'function') {
+				window.startPlayMusic = function (command) {
+					var a = document.getElementById('musicPlayer');
+					//Plays here already (the window was refused before): as it was
+					if (window.ymMirroring || (a && a.getAttribute('src'))) return ownStart.apply(this, arguments);
+					var start = {playlist: $('#playlistMusic').text(), owner: $('#ownerMusic').text(), command: $('#playSongCommand').text()};
+					var player = remote();
+					if (docked() && player) {
+						['playlist', 'owner', 'command'].forEach(function (k, i) {
+							player.$(['#playlistMusic', '#ownerMusic', '#playSongCommand'][i]).text(start[k]);
+						});
+						$('#playSongCommand').text('');
+						if (top.ymHomeDock) top.ymHomeDock.ready = true;
+						return player.startPlayMusic();
+					}
+					$('#playSongCommand').text('');
+					$('#startPlayMusic').hide();
+					$('#startPlayMusicLoad').show();
+					var self = this, args = arguments;
+					window.ymHomeDockStart(null, null, null, {hidden: true, start: start, fallback: function () {
+						//The window could not play (autoplay refused): this player plays as before
+						$('#startPlayMusicLoad').hide();
+						$('#playSongCommand').text(start.command || '');
+						ownStart.apply(self, args);
+					}});
+				};
 			}
 		}
 
 		if (active) {
+			enterMirror();
+		} else if (top && !isDocked) {
+			// The window got ready later (this or another scene player started it): switch to it
+			var wait = setInterval(function () {
+				if (!hostReady()) return;
+				clearInterval(wait);
+				var own = document.getElementById('musicPlayer');
+				if (own && own.getAttribute('src') && !own.paused && typeof pausePlayMusic === 'function') pausePlayMusic();
+				enterMirror();
+			}, 400);
+		}
+
+		function enterMirror() {
 			// Any other scene player while docked controls the floating one and shows its state
 			window.ymMirroring = true;
 			var hostDock = function () {
@@ -98,14 +186,22 @@
 					return null;
 				}
 			};
-			if (btn) {
+			var paintBtn = function () {
+				if (!btn) return;
+				var d = hostDock();
+				var shown = !!(d && !d.hidden);
 				btn.style.display = '';
-				btn.style.color = 'orange';
-				btn.title = T('DOCKED');
-				//The floating player closed into this page: the button brings it back
+				btn.style.color = shown ? 'orange' : '';
+				btn.style.cursor = 'pointer';
+				btn.title = shown ? T('DOCKED') : T('DOCK_HOME');
+			};
+			if (btn) {
+				//Shows or hides the floating window; the music goes on either way
 				btn.onclick = function () {
 					var d = hostDock();
-					if (d && d.hidden && d.show) d.show();
+					if (!d || !d.show) return;
+					if (d.hidden) d.show(); else if (d.hide) d.hide();
+					paintBtn();
 				};
 			}
 			var blurStyle = function (src) {
@@ -113,11 +209,10 @@
 			};
 			var mirror = function () {
 				window.ymMirrorPanel(remote(), blurStyle, false);
-				var d = hostDock();
-				if (btn) btn.style.cursor = (d && d.hidden) ? 'pointer' : 'default';
+				paintBtn();
 			};
 			mirror();
-			setInterval(mirror, 700);
+			setInterval(mirror, 300);
 			window.ymMirrorExtras(remote);
 			window.seekMusicAt = function (event) {
 				window.ymMirrorSeek(remote(), event);
@@ -141,36 +236,74 @@
 		}
 	});
 
-	// url: page to open; path: frame path of the window it belongs to ([] = the top page)
-	window.ymHomeDockStart = function (given, url, path) {
-		if (!top || docked()) return;
+	// url: page to open; path: frame path of the window it belongs to ([] = the top page);
+	// opts.hidden: make the window without showing it; opts.start: what "play" asked for; opts.fallback: if it cannot play
+	window.ymHomeDockStart = function (given, url, path, opts) {
+		if (!top) return;
+		opts = opts || {};
+		//The window is there already: show it, or open the page in the frame
+		if (top.ymHomeDock && top.ymHomeDock.active) {
+			if (url) top.ymHomeDock.go(url); else if (!opts.hidden) top.ymHomeDock.show();
+			return;
+		}
+		if (docked()) return;
 		var td = top.document;
-		var audio = document.getElementById('musicPlayer');
-		var state = (given && given.songID) ? given : window.ymResume.state(window);
-		pausePlayMusic();
+		var own = document.getElementById('musicPlayer');
+		var state = (given && given.songID) ? given : (opts.start ? null : window.ymResume.state(window));
+		if (own && own.getAttribute('src') && !own.paused) pausePlayMusic();
 
 		var query = new URLSearchParams(location.search);
 		query.set('dock', '1');
-		query.set('resume', JSON.stringify(state));
+		query.delete('autoplay');
+		if (state) query.set('resume', JSON.stringify(state));
+		if (opts.start) query.set('start', JSON.stringify(opts.start));
 
 		var dark = document.documentElement.getAttribute('data-theme') === 'dark';
 		var originalUrl = top.location.href;
 		var storeKey = 'yamusicHomeDockPos';
-		var dock = top.ymHomeDock = {active: true, player: null, pipWindow: null};
+		var dock = top.ymHomeDock = {active: true, ready: !opts.start, hidden: !!opts.hidden, player: null, pipWindow: null, frame: null};
 
-		var frame = td.createElement('iframe');
-		frame.id = 'ymDockFrame';
+		//Waiting for the first sound of a window started by "play"
+		var refuse = null;
+		dock.onPlaying = function () {
+			dock.ready = true;
+			if (refuse) clearTimeout(refuse);
+			refuse = null;
+		};
+		if (opts.start) {
+			refuse = setTimeout(function () {
+				if (dock.ready) return;
+				dock.destroy();
+				if (opts.fallback) opts.fallback();
+			}, 8000);
+		}
+
+		// The frame for pages over the top one: only when a page is opened while the window exists
+		var frame = null;
+		var inner = null;
+		var oldOverflow = '';
+		var makeFrame = function (src) {
+			frame = dock.frame = td.createElement('iframe');
+			frame.id = 'ymDockFrame';
+			frame.src = src;
+			frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:2147483000;background:' + (dark ? '#222222' : '#ffffff') + ';';
+			frame.onload = onFrameLoad;
+			td.body.insertBefore(frame, panel);
+			oldOverflow = td.body.style.overflow;
+			td.body.style.overflow = 'hidden';
+		};
 		dock.go = function (to) {
+			if (!frame) {
+				makeFrame(to);
+				return;
+			}
 			try {
 				frame.contentWindow.location.href = to;
 			} catch (e) {
 				frame.src = to;
 			}
 		};
-		var inner = (url && path && path.length) ? {url: url, path: path} : null;
-		frame.src = (url && !inner) ? url : originalUrl;
-		frame.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:2147483000;background:' + (dark ? '#222222' : '#ffffff') + ';';
-		frame.onload = function () {
+		var onFrameLoad = function () {
 			//Closed into the page, and the page now opened has no player of its own: float again
 			if (dock.hidden && !window.ymFrameHasMirror(frame.contentWindow)) dock.show();
 			try {
@@ -255,7 +388,7 @@
 			dark = mode === 'dark';
 			panel.style.background = dark ? '#2b2b2b' : '#f5f5f5';
 			panel.style.color = dark ? '#e6e6e6' : '#333333';
-			frame.style.background = dark ? '#222222' : '#ffffff';
+			if (frame) frame.style.background = dark ? '#222222' : '#ffffff';
 			try {
 				var pr = player.contentWindow.document.documentElement;
 				if (dark) pr.setAttribute('data-theme', 'dark'); else pr.removeAttribute('data-theme');
@@ -263,7 +396,7 @@
 		};
 		player.addEventListener('load', function () {
 			try {
-				applyTheme(frame.contentWindow.document);
+				applyTheme(frame ? frame.contentWindow.document : td);
 			} catch (e) {}
 		});
 
@@ -274,10 +407,10 @@
 		panel.appendChild(player);
 		panel.appendChild(grip);
 		applyScale();
-		td.body.appendChild(frame);
+		if (dock.hidden) panel.style.display = 'none';
 		td.body.appendChild(panel);
-		var oldOverflow = td.body.style.overflow;
-		td.body.style.overflow = 'hidden';
+		inner = (url && path && path.length) ? {url: url, path: path} : null;
+		if (url) makeFrame(inner ? originalUrl : url);
 
 		var place = function (x, y) {
 			var maxX = Math.max(0, top.innerWidth - panel.offsetWidth);
@@ -305,7 +438,7 @@
 				place(top.innerWidth - panel.offsetWidth - 10, top.innerHeight - panel.offsetHeight - 10);
 			}
 		};
-		restorePos();
+		if (!dock.hidden) restorePos();
 		var onResize = function () {
 			applyScale();
 			place(parseInt(panel.style.left, 10) || 0, parseInt(panel.style.top, 10) || 0);
@@ -433,9 +566,21 @@
 			panel.style.display = '';
 			restorePos();
 		};
+		// The window and the frame go away (it could not play)
+		dock.destroy = function () {
+			dock.active = false;
+			if (dock.pipWindow) dock.pipWindow.close();
+			top.removeEventListener('resize', onResize);
+			if (panel.parentNode) panel.parentNode.removeChild(panel);
+			if (frame && frame.parentNode) {
+				frame.parentNode.removeChild(frame);
+				td.body.style.overflow = oldOverflow;
+			}
+		};
 
 		var close = function () {
-			if (window.ymFrameHasMirror(frame.contentWindow)) {
+			//On the first page (no frame yet), or the page in the frame shows the player: the window only hides
+			if (!frame || window.ymFrameHasMirror(frame.contentWindow)) {
 				dock.hide();
 				return;
 			}
