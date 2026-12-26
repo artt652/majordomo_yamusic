@@ -226,6 +226,124 @@ class yamusic extends module {
 		}
 	}
 	
+	// Playlists loaded on a schedule: settings, with defaults
+	function scheduleConfig() {
+		$this->getConfig();
+		$mode = (string)($this->config['SCHED_MODE'] ?? 'off');
+		if(!in_array($mode, array('off', 'hours', 'daily'), true)) $mode = 'off';
+		$hours = (int)($this->config['SCHED_HOURS'] ?? 6);
+		if(!in_array($hours, array(1, 2, 3, 6, 12, 24), true)) $hours = 6;
+		$time = (string)($this->config['SCHED_TIME'] ?? '05:00');
+		if(!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) $time = '05:00';
+		$what = array_values(array_intersect(explode(',', (string)($this->config['SCHED_WHAT'] ?? 'playlists,special,wave')), $this->scheduleItems()));
+		$last = (int)($this->config['SCHED_LAST'] ?? 0);
+		$next = 0;
+		if($mode == 'hours') $next = max(time(), $last + $hours * 3600);
+		if($mode == 'daily') {
+			$at = strtotime(date('Y-m-d').' '.$time);
+			$next = (time() < $at || $last < $at) ? max($at, time()) : strtotime('+1 day', $at);
+		}
+		return array('mode' => $mode, 'hours' => $hours, 'time' => $time, 'what' => $what,
+			'last' => $last, 'next' => $next, 'result' => (string)($this->config['SCHED_RESULT'] ?? ''));
+	}
+	
+	// Titles of the personal playlists on the Yandex landing (they are looked up by title)
+	function specialNames() {
+		return array('Плейлист дня', 'Дежавю', 'Премьера', 'Тайник');
+	}
+	
+	function scheduleItems() {
+		return array('playlists', 'own', 'special', 'wave', 'chart', 'account');
+	}
+	
+	function scheduleSave($mode, $hours, $time, $what) {
+		$this->getConfig();
+		$this->config['SCHED_MODE'] = $mode;
+		$this->config['SCHED_HOURS'] = (string)(int)$hours;
+		$this->config['SCHED_TIME'] = $time;
+		$this->config['SCHED_WHAT'] = implode(',', array_intersect((array)$what, $this->scheduleItems()));
+		//Just switched on: the first loading comes by the schedule, not right after saving
+		if(empty($this->config['SCHED_LAST'])) $this->config['SCHED_LAST'] = time();
+		$this->saveConfig();
+		$sched = $this->scheduleConfig();
+		//The core calls the module every minute only while a schedule is on
+		if($sched['mode'] == 'off') unsubscribeFromEvent($this->name, 'MINUTELY');
+		else subscribeToEvent($this->name, 'MINUTELY');
+		return $sched;
+	}
+	
+	// Is the scheduled loading due now
+	function scheduleDue($sched, $now) {
+		if($sched['mode'] == 'hours') return $now - $sched['last'] >= $sched['hours'] * 3600 - 30;
+		if($sched['mode'] == 'daily') {
+			$at = strtotime(date('Y-m-d', $now).' '.$sched['time']);
+			return $now >= $at && $sched['last'] < $at;
+		}
+		return false;
+	}
+	
+	// Start the scheduled loading in the background; $force — now, whatever the schedule
+	function scheduleStart($force = false) {
+		$sched = $this->scheduleConfig();
+		if(!$force && !$this->scheduleDue($sched, time())) return '';
+		if(!$sched['what']) return '';
+		$this->getConfig();
+		$this->config['SCHED_LAST'] = time();
+		$this->saveConfig();
+		return $this->runTask('schedule', array(implode(',', $sched['what'])));
+	}
+	
+	// Scheduled loading itself (background task): every account, one item after another
+	function scheduleRun($what) {
+		$what = array_intersect(explode(',', (string)$what), $this->scheduleItems());
+		$started = time();
+		$errors = 0;
+		$users = SQLSelect("SELECT * FROM `yamusic_users` WHERE `TOKEN` != ''");
+		DebMes('scheduled loading started: '.implode(',', $what).', accounts '.count($users), $this->name);
+		foreach($users as $user) {
+			$uid = $user['UID'];
+			$steps = array();
+			if(in_array('account', $what)) $steps[] = function() use ($user) { $this->refreshAccountStatus($user); };
+			//The list of playlists, «Мне нравится» and the playlists that changed (only those loaded before)
+			if(in_array('playlists', $what) || in_array('own', $what)) $steps[] = function() use ($user) { $this->loadUserPlaylist($user['TOKEN'], $user['UID']); };
+			//Every own playlist, also never opened
+			if(in_array('own', $what)) {
+				$extraIn = "'".implode("','", array_map('dbSafe', $this->extraTypes()))."'";
+				foreach(SQLSelect("SELECT `PLAYLISTID` FROM `yamusic_playlist` WHERE `OWNER` = '".dbSafe($uid)."' AND `VISIBILITY` NOT IN (".$extraIn.")") as $row) {
+					$id = (string)$row['PLAYLISTID'];
+					$steps[] = function() use ($user, $id) {
+						$has = SQLSelectOne("SELECT `ID` FROM `yamusic_music` WHERE `PLAYLISTID` = '".dbSafe($id)."' AND `OWNER` = '".dbSafe($user['UID'])."' LIMIT 1");
+						if(empty($has['ID'])) $this->loadUserMusic($user['TOKEN'], $user['UID'], $id);
+					};
+				}
+			}
+			if(in_array('special', $what)) {
+				foreach($this->specialNames() as $name) {
+					$steps[] = function() use ($user, $name) { $this->checkSpecialPlaylist($user, $name); };
+				}
+			}
+			if(in_array('wave', $what)) $steps[] = function() use ($user) { $this->loadUserMusic($user['TOKEN'], $user['UID'], 'wave'.$user['UID']); };
+			if(in_array('chart', $what)) $steps[] = function() use ($user) { $this->loadUserMusic($user['TOKEN'], $user['UID'], 'chart'.$user['UID'], $user['UID']); };
+			foreach($steps as $step) {
+				try {
+					$step();
+				} catch(\Throwable $e) {
+					$errors++;
+					$this->logError('scheduled loading of '.$uid.': '.$e->getMessage());
+				}
+				$this->dataChanged();
+			}
+		}
+		$this->getConfig();
+		$this->config['SCHED_RESULT'] = $started.'|'.(time() - $started).'|'.$errors;
+		$this->saveConfig();
+		DebMes('scheduled loading done in '.(time() - $started).' s, errors '.$errors, $this->name);
+	}
+	
+	function processSubscription($event, $details = '') {
+		if($event == 'MINUTELY') $this->scheduleStart();
+	}
+	
 	function streamPort() {
 		$this->getConfig();
 		$port = (int)($this->config['STREAM_PORT'] ?? 8099);
@@ -356,7 +474,7 @@ class yamusic extends module {
 	function loadUserPlaylist($userToken, $userUID) {
 		//Сбросим метки индивидуальных плейлистов: при открытии они проверятся заново
 		$this->getConfig();
-		foreach(array('Плейлист дня', 'Дежавю', 'Премьера', 'Тайник') as $specialName) {
+		foreach($this->specialNames() as $specialName) {
 			$this->config['PLAYLIST_'.$specialName.'_OWNER_'.$userUID] = '';
 		}
 		$this->saveConfig();
@@ -1174,6 +1292,10 @@ class yamusic extends module {
 	}
 	
 	function runTaskNow($task, $args) {
+		if($task == 'schedule') {
+			$this->scheduleRun($args[0] ?? '');
+			return;
+		}
 		$user = $this->loadUserInfo($args[0] ?? '', 1);
 		if(empty($user['TOKEN'])) return;
 		
@@ -1847,6 +1969,11 @@ class yamusic extends module {
 			$out['ASSET_V'] = $this->assetVersion();
 			$out['STREAM_PORT'] = $this->streamPort();
 			$out['WAVE_M3U_CONTINUE'] = $this->waveM3uContinue() ? 1 : 0;
+			$sched = $this->scheduleConfig();
+			$out['SCHED_MODE'] = $sched['mode'];
+			$out['SCHED_HOURS'] = $sched['hours'];
+			$out['SCHED_TIME'] = $sched['time'];
+			foreach($this->scheduleItems() as $item) $out['SCHED_'.strtoupper($item)] = in_array($item, $sched['what']) ? 1 : 0;
 			$out['DATA_VERSION'] = $this->dataVersion();
 			$out['BACKGROUND_FAILED'] = (time() - (int)($this->config['BACKGROUND_FAILED'] ?? 0) < 86400) ? 1 : 0;
 			if($out['LOADING_BACKGROUND']) $out['TOTAL_PLAYLIST_NEEDLOAD'] = 0;
@@ -1907,9 +2034,12 @@ class yamusic extends module {
 
 	function install($data='') {
 		parent::install();
+		//Reinstall or update: the schedule keeps working
+		if($this->scheduleConfig()['mode'] != 'off') subscribeToEvent($this->name, 'MINUTELY');
 	}
 	
 	function uninstall() {
+		unsubscribeFromEvent($this->name, 'MINUTELY');
 		SQLExec('DROP TABLE IF EXISTS yamusic_users');
 		SQLExec('DROP TABLE IF EXISTS yamusic_playlist');
 		SQLExec('DROP TABLE IF EXISTS yamusic_music');

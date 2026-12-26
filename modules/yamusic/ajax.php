@@ -126,6 +126,18 @@ if($_GET['action'] == 'saveAfterPlaylist') {
 	}
 	$status = $class->afterPlaylistMode();
 }
+//Playlists loaded on a schedule
+if($_GET['action'] == 'scheduleGet' || $_GET['action'] == 'scheduleSave' || $_GET['action'] == 'scheduleRun') {
+	$class = new yamusic();
+	if($_GET['action'] == 'scheduleSave') {
+		$class->scheduleSave((string)($_GET['mode'] ?? 'off'), (int)($_GET['hours'] ?? 6), (string)($_GET['time'] ?? ''), explode(',', (string)($_GET['what'] ?? '')));
+	}
+	$started = ($_GET['action'] == 'scheduleRun') ? $class->scheduleStart(true) : '';
+	$status = $class->scheduleConfig();
+	$status['started'] = $started;
+	$status['running'] = is_file($class->taskLockFile(md5('schedule|'.implode(',', $status['what']))));
+	$status['now'] = time();
+}
 if($_GET['action'] == 'saveCrossfade') {
 	$class = new yamusic();
 	$value = (string)(int)($_GET['value'] ?? 5);

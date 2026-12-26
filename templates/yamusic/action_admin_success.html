@@ -376,6 +376,60 @@
 			});
 		}
 		
+		//Playlists loaded on a schedule
+		function ymSchedUi() {
+			var m = $('#ymSchedMode').val();
+			$('.ym-sched-hours').toggle(m == 'hours');
+			$('.ym-sched-daily').toggle(m == 'daily');
+			$('.ym-sched-what').css('opacity', m == 'off' ? .5 : 1);
+		}
+		
+		function ymSchedShow(s) {
+			var when = function(t) { return t ? new Date(t * 1000).toLocaleString() : '—'; };
+			$('#ymSchedState').text(s.mode == 'off' ? '<#LANG_YAMUSIC_SCHED_OFF#>' : '<#LANG_YAMUSIC_SCHED_NEXT#> ' + when(s.next));
+			var r = String(s.result || '').split('|');
+			var h = '';
+			if(s.running) h += '<div><img src="/templates/yamusic/img/load.gif" style="width: 16px;"> <#LANG_YAMUSIC_SCHED_RUNNING#></div>';
+			if(r[0]) h += '<div><#LANG_YAMUSIC_SCHED_LAST#> ' + when(+r[0]) + ', ' + (+r[1] || 0) + ' <#LANG_YAMUSIC_SEC#>' + (+r[2] ? ', <#LANG_YAMUSIC_SCHED_ERRORS#> ' + (+r[2]) : '') + '</div>';
+			if(s.mode != 'off') h += '<div><#LANG_YAMUSIC_SCHED_NEXT#> ' + when(s.next) + '</div>';
+			$('#ymSchedInfo').html(h);
+		}
+		
+		function ymSchedLoad() {
+			$.getJSON('/modules/yamusic/ajax.php?action=scheduleGet&_=' + Date.now()).done(function(r) {
+				if(r.responce) ymSchedShow(r.responce);
+				if(r.responce && r.responce.running && $('#ymSchedModal').is(':visible')) setTimeout(ymSchedLoad, 3000);
+			});
+		}
+		
+		function ymSchedSave(btn) {
+			var what = $('.ym-sched-what input:checked').map(function() { return this.value; }).get().join(',');
+			$(btn).prop('disabled', true);
+			$.getJSON('/modules/yamusic/ajax.php?action=scheduleSave&mode=' + encodeURIComponent($('#ymSchedMode').val()) + '&hours=' + encodeURIComponent($('#ymSchedHours').val()) + '&time=' + encodeURIComponent($('#ymSchedTime').val()) + '&what=' + encodeURIComponent(what)).done(function(r) {
+				ymSchedShow(r.responce);
+				ymToast('<#LANG_YAMUSIC_SCHED_SAVED#>', 'ok');
+			}).fail(function() {
+				ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+			}).always(function() { $(btn).prop('disabled', false); });
+		}
+		
+		function ymSchedRun(btn) {
+			$(btn).prop('disabled', true);
+			$.getJSON('/modules/yamusic/ajax.php?action=scheduleRun').done(function(r) {
+				ymSchedShow(r.responce);
+				ymToast(r.responce.started ? '<#LANG_YAMUSIC_SCHED_STARTED#>' : '<#LANG_YAMUSIC_SCHED_NOTHING#>', r.responce.started ? 'ok' : 'fail');
+				setTimeout(ymSchedLoad, 2000);
+			}).fail(function() {
+				ymToast('<#LANG_YAMUSIC_SAVE_SETTING_FAILED#>', 'fail');
+			}).always(function() { $(btn).prop('disabled', false); });
+		}
+		
+		$(function() {
+			ymSchedUi();
+			ymSchedLoad();
+			$('[data-target="#ymSchedModal"]').on('click', function() { setTimeout(ymSchedLoad, 300); });
+		});
+		
 		function saveCrossfade(sec) {
 			window.ymXfade.init({fade: sec, nextUrl: ymNextTrackUrl, songUrl: ymSongUrl, show: ymShowTrack, busy: ymSwitchBusy});
 			$.getJSON({
@@ -1282,6 +1336,13 @@
 				</span>
 			</li>
 			<li class="list-group-item">
+				<span class="ym-set-label"><i class="las la-clock"></i> <#LANG_YAMUSIC_SCHED#></span>
+				<span class="ym-set-ctl">
+					<span id="ymSchedState" style="font-size: 12px;opacity: .75;margin-right: 8px;"></span>
+					<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-bs-toggle="modal" data-target="#ymSchedModal" data-bs-target="#ymSchedModal"><#LANG_YAMUSIC_OPEN_BTN#></button>
+				</span>
+			</li>
+			<li class="list-group-item">
 				<span class="ym-set-label"><i class="las la-volume-up"></i> <#LANG_YAMUSIC_VOLUME#></span>
 				<span class="ym-set-ctl">
 					<button type="button" class="btn btn-default btn-sm" data-toggle="modal" data-target="#volumeControl"><#LANG_YAMUSIC_OPEN_BTN#></button>
@@ -1349,6 +1410,50 @@
 				<button type="button" class="ym-modal-x" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');" title="<#LANG_YAMUSIC_CLOSE#>" aria-label="<#LANG_YAMUSIC_CLOSE#>"><i class="las la-times"></i></button>
 			</div>
 			<div class="modal-body ym-diag" id="ymDiagBody"><img src="/templates/yamusic/img/load.gif" style="width: 24px;"></div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="ymSchedModal" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header ym-modal-head">
+				<h4 class="modal-title"><i class="las la-clock"></i> <#LANG_YAMUSIC_SCHED#></h4>
+				<button type="button" class="ym-modal-x" data-dismiss="modal" data-bs-dismiss="modal" onclick="$(this).closest('.modal').modal('hide');" title="<#LANG_YAMUSIC_CLOSE#>" aria-label="<#LANG_YAMUSIC_CLOSE#>"><i class="las la-times"></i></button>
+			</div>
+			<div class="modal-body">
+				<div class="form-inline" style="display: flex;flex-wrap: wrap;gap: 8px;align-items: center;margin-bottom: 12px;">
+					<select id="ymSchedMode" class="form-control input-sm" style="width: auto;" onchange="ymSchedUi();">
+						<option value="off"[#if SCHED_MODE == 'off'#] selected[#endif#]><#LANG_YAMUSIC_SCHED_OFF#></option>
+						<option value="hours"[#if SCHED_MODE == 'hours'#] selected[#endif#]><#LANG_YAMUSIC_SCHED_EVERY#></option>
+						<option value="daily"[#if SCHED_MODE == 'daily'#] selected[#endif#]><#LANG_YAMUSIC_SCHED_DAILY#></option>
+					</select>
+					<select id="ymSchedHours" class="form-control input-sm ym-sched-hours" style="width: auto;">
+						<option value="1"[#if SCHED_HOURS == 1#] selected[#endif#]>1 <#LANG_YAMUSIC_SCHED_H#></option>
+						<option value="2"[#if SCHED_HOURS == 2#] selected[#endif#]>2 <#LANG_YAMUSIC_SCHED_H#></option>
+						<option value="3"[#if SCHED_HOURS == 3#] selected[#endif#]>3 <#LANG_YAMUSIC_SCHED_H#></option>
+						<option value="6"[#if SCHED_HOURS == 6#] selected[#endif#]>6 <#LANG_YAMUSIC_SCHED_H#></option>
+						<option value="12"[#if SCHED_HOURS == 12#] selected[#endif#]>12 <#LANG_YAMUSIC_SCHED_H#></option>
+						<option value="24"[#if SCHED_HOURS == 24#] selected[#endif#]>24 <#LANG_YAMUSIC_SCHED_H#></option>
+					</select>
+					<input type="time" id="ymSchedTime" class="form-control input-sm ym-sched-daily" style="width: auto;" value="[#SCHED_TIME#]">
+				</div>
+				<div class="ym-sched-what">
+					<b><#LANG_YAMUSIC_SCHED_WHAT#></b>
+					<div class="checkbox"><label><input type="checkbox" value="playlists"[#if SCHED_PLAYLISTS == 1#] checked[#endif#]> <#LANG_YAMUSIC_SCHED_PLAYLISTS#></label></div>
+					<div class="checkbox"><label><input type="checkbox" value="own"[#if SCHED_OWN == 1#] checked[#endif#]> <#LANG_YAMUSIC_SCHED_OWN#></label></div>
+					<div class="checkbox"><label><input type="checkbox" value="special"[#if SCHED_SPECIAL == 1#] checked[#endif#]> <#LANG_YAMUSIC_SCHED_SPECIAL#></label></div>
+					<div class="checkbox"><label><input type="checkbox" value="wave"[#if SCHED_WAVE == 1#] checked[#endif#]> <#LANG_YAMUSIC_WAVE#></label></div>
+					<div class="checkbox"><label><input type="checkbox" value="chart"[#if SCHED_CHART == 1#] checked[#endif#]> <#LANG_YAMUSIC_CHART#></label></div>
+					<div class="checkbox"><label><input type="checkbox" value="account"[#if SCHED_ACCOUNT == 1#] checked[#endif#]> <#LANG_YAMUSIC_SCHED_ACCOUNT#></label></div>
+				</div>
+				<div style="font-size: 12px;opacity: .75;margin-top: 6px;"><#LANG_YAMUSIC_SCHED_HINT#></div>
+				<div id="ymSchedInfo" style="font-size: 13px;margin-top: 10px;"></div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" onclick="ymSchedRun(this);"><i class="las la-sync"></i> <#LANG_YAMUSIC_SCHED_RUN#></button>
+				<button type="button" class="btn btn-success" onclick="ymSchedSave(this);"><#LANG_YAMUSIC_SAVE#></button>
+			</div>
 		</div>
 	</div>
 </div>
