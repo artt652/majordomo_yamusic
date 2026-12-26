@@ -464,7 +464,8 @@ window.ymMirrorPanel = function (player, blurStyle, showPanel) {
 	$('#pausePlayMusic').toggle(loaded && !a.paused);
 	$('#startPlayMusicLoad').hide();
 	$('#nextTrack, #volumeBotton').toggle(loaded);
-	$('#prevTrack').toggle(loaded && player.$('#shaffleMusic').text() != 1);
+	//Scene players go back through the tracks played, also in shuffle
+	$('#prevTrack').toggle(loaded && (player.$('#shaffleMusic').text() != 1 || !!player.ymPlayed));
 	var part = (loaded && a.duration && isFinite(a.duration)) ? a.currentTime / a.duration : 0;
 	$('#buttonControl').css({'background-image': 'linear-gradient(var(--ym-progress), var(--ym-progress))', 'background-size': (part * 100) + '% 100%', 'background-repeat': 'no-repeat'});
 };

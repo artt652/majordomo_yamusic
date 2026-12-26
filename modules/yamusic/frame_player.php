@@ -36,7 +36,7 @@ $btncolorPadd = '';
 
 if(!$stylePlayer && $blur == 0) $stylePlayer = 'padding: 15px;background: var(--ym-player-bg);';	
 if(!$stylebtn) {
-	$stylebtn = 'border: 1px solid var(--ym-btn-border);border-radius: 50px;background: var(--ym-btn-bg);color: var(--ym-fg);padding: 10px;margin-top: 20px;';
+	$stylebtn = 'border: 1px solid var(--ym-btn-border);border-radius: 50px;background: var(--ym-btn-bg);color: var(--ym-fg);padding: 10px;margin-top: 15px;';
 }
 
 if($showplaylist == 1 || $terminalbtn == 1) {
@@ -165,6 +165,10 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 		.ym-switching #coverSong {animation: ymBusyPulse 1s ease-in-out infinite;}
 		@keyframes ymBusyBar {from {background-position: -60% 0;} to {background-position: 160% 0;}}
 		@keyframes ymBusyPulse {50% {opacity: .45;}}
+		/* Controls in one row, centered both ways, all of one size (smaller in a narrow frame) */
+		#buttonControl {display: flex;align-items: center;justify-content: center;flex-wrap: nowrap;}
+		#buttonControl > i {font-size: min(4rem, 12.5vw) !important;vertical-align: middle !important;line-height: 1;}
+		#buttonControl > #startPlayMusicLoad {width: min(4rem, 12.5vw) !important;height: min(4rem, 12.5vw);vertical-align: middle !important;}
 		/* Volume replaces the title in the same space: the player keeps its height */
 		#volumeControlDIV {min-height: 52px;box-sizing: border-box;padding-top: 4px;}
 		/* The cover frame is for light pages only */
@@ -284,9 +288,14 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 		}
 		
 		//Player UI for a track; also called by the crossfade when it switches tracks
+		window.ymPlayed = [];
 		function ymShowTrack(t) {
-			var isShaffle = $('#shaffleMusic').text();
 			window.currentSongId = t.SONGID;
+			//Tracks played here, for "back" in shuffle
+			if(window.ymPlayed[window.ymPlayed.length - 1] !== t.SONGID) {
+				window.ymPlayed.push(t.SONGID);
+				if(window.ymPlayed.length > 100) window.ymPlayed.shift();
+			}
 			window.ymCurrentTrack = {playlist: t.PLAYLISTID, owner: t.OWNER, song: t.SONGID};
 			$('#currentMusicTrack').text(t.ID);
 			//The track may come from the next playlist (setting "after the playlist")
@@ -326,7 +335,7 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 			$('#startPlayMusic').hide();
 			$('#pausePlayMusic').show();
 			$('#nextTrack').show();
-			if(isShaffle != 1) $('#prevTrack').show();
+			$('#prevTrack').show();
 			$('#playSongCommand').text('');
 		}
 		
@@ -387,6 +396,13 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 			<?php if($onlycontrol != 1) echo "$('#informationCoverSongDIV').show();";?>
 			$('#volumeControlDIV').hide();
 			
+			//Shuffle: back to the track played before this one, not a random one
+			if($('#shaffleMusic').text() == 1 && window.ymPlayed.length > 1) {
+				window.ymPlayed.pop();
+				$('#playSongCommand').text(window.ymPlayed.pop());
+				startPlayMusic();
+				return;
+			}
 			startPlayMusic('prev');
 		}
 		
@@ -410,12 +426,10 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 			
 			if(shaffleStatus == 1) {
 				$('#shaffleMusic').text('0');
-				$('#shaffleBotton').attr('style', 'font-size: 2.3rem;margin-left: 15px;vertical-align: super;');
-				$('#prevTrack').show();
+				$('#shaffleBotton').css('color', '');
 			} else {
 				$('#shaffleMusic').text('1');
-				$('#shaffleBotton').attr('style', 'color: orange;font-size: 2.3rem;margin-left: 15px;vertical-align: super;');
-				$('#prevTrack').hide();
+				$('#shaffleBotton').css('color', 'orange');
 			}
 		}
 		
