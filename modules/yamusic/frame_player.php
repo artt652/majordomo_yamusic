@@ -165,6 +165,10 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 		.ym-switching #coverSong {animation: ymBusyPulse 1s ease-in-out infinite;}
 		@keyframes ymBusyBar {from {background-position: -60% 0;} to {background-position: 160% 0;}}
 		@keyframes ymBusyPulse {50% {opacity: .45;}}
+		/* Volume replaces the title in the same space: the player keeps its height */
+		#volumeControlDIV {min-height: 52px;box-sizing: border-box;padding-top: 4px;}
+		/* The cover frame is for light pages only */
+		:root[data-theme="dark"] #coverSong {border-color: transparent !important;}
 		/* Track name and artist always stay on one line; the ticker slides them when they do not fit */
 		#songName, #artistsName {display: inline-block;max-width: 100%;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;vertical-align: bottom;box-sizing: border-box;}
 		#songName .ym-tk, #artistsName .ym-tk {text-overflow: clip;}
