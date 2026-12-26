@@ -36,7 +36,7 @@ $btncolorPadd = '';
 
 if(!$stylePlayer && $blur == 0) $stylePlayer = 'padding: 15px;background: var(--ym-player-bg);';	
 if(!$stylebtn) {
-	$stylebtn = 'border: 1px solid var(--ym-btn-border);border-radius: 50px;background: var(--ym-btn-bg);color: var(--ym-fg);padding: 10px;margin-top: 15px;';
+	$stylebtn = 'border: 1px solid var(--ym-btn-border);border-radius: 50px;background: var(--ym-btn-bg);color: var(--ym-fg);padding: 10px;';
 }
 
 if($showplaylist == 1 || $terminalbtn == 1) {
@@ -165,6 +165,13 @@ $playerBlockStyle = (($blur ?? 0) == 1 ? 'width:100%;position: absolute;' : '').
 		.ym-switching #coverSong {animation: ymBusyPulse 1s ease-in-out infinite;}
 		@keyframes ymBusyBar {from {background-position: -60% 0;} to {background-position: 160% 0;}}
 		@keyframes ymBusyPulse {50% {opacity: .45;}}
+		/* Space above the controls also with an own button style of the scene (unless it sets a margin itself) */
+		#buttonControl {margin-top: 15px;}
+		/* The cover row holds the cover; the names narrow beside the icons instead of dropping under them */
+		#informationCoverSongDIV {display: flow-root;}
+		#informationCoverSongDIV > div + div {overflow: hidden;}
+		/* Blurred cover behind the player: darker, so light controls stay visible on light covers */
+		#backgroundCoverBlur {filter: blur(15px) brightness(.7) !important;}
 		/* Controls in one row, centered both ways, all of one size (smaller in a narrow frame) */
 		#buttonControl {display: flex;align-items: center;justify-content: center;flex-wrap: nowrap;}
 		#buttonControl > i {font-size: min(4rem, 12.5vw) !important;vertical-align: middle !important;line-height: 1;}
